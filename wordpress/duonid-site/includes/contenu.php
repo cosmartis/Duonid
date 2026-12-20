@@ -111,7 +111,7 @@ function duonid_b_brouillon_juridique() {
 function duonid_pages_par_defaut( $l ) {
 	$base  = wp_make_link_relative( home_url( '/' . $l . '/' ) );
 	$jours = (int) duonid_reglage( 'essai_jours' );
-	$essai = $jours > 0 ? sprintf( '%d jours gratuits, sans carte bancaire.', $jours ) : 'Sans carte bancaire.';
+	$essai = $jours > 0 ? sprintf( '%d jours gratuits, sans engagement et sans carte bancaire.', $jours ) : 'Sans engagement.';
 
 	$etapes = duonid_b_colonnes(
 		array(
@@ -264,7 +264,7 @@ function duonid_pages_par_defaut( $l ) {
 		'cle'     => 'prix',
 		'slug'    => 'prix',
 		'titre'   => 'Prix',
-		'extrait' => 'Un abonnement par famille, mensuel ou annuel, partageable entre les deux parents. Essai gratuit sans carte bancaire.',
+		'extrait' => 'Un abonnement par famille, mensuel ou annuel, partageable entre les deux parents. Essai gratuit sans engagement.',
 		'ordre'   => 2,
 		'zone'    => '',
 		'contenu' =>
@@ -425,7 +425,7 @@ function duonid_pages_par_defaut( $l ) {
 			. duonid_b_h( '2. Le service', 2 )
 			. duonid_b_p( 'DuoNid est une application web qui aide deux parents séparés à organiser la garde des enfants : planning, échanges de jours, dépenses, informations utiles. L’autre parent peut répondre depuis un simple lien, sans obligation d’installer l’application. DuoNid ne donne pas de conseil juridique.' )
 			. duonid_b_h( '3. Essai gratuit', 2 )
-			. duonid_b_p( 'Chaque famille bénéficie d’un essai gratuit de ' . (int) $jours . ' jours, sans carte bancaire. Aucun paiement n’est demandé pendant l’essai. À la fin de l’essai, l’abonnement ne démarre que si tu le choisis.' )
+			. duonid_b_p( 'Chaque famille bénéficie d’un essai gratuit de ' . (int) $jours . ' jours, sans engagement et sans carte bancaire. Aucun paiement n’est demandé pendant l’essai. À la fin de l’essai, l’abonnement ne démarre que si tu le choisis.' )
 			. duonid_b_h( '4. Prix', 2 )
 			. duonid_b_p( 'Les prix sont ceux affichés sur la page Prix au moment de la souscription, toutes taxes comprises, pour ton pays. Un abonnement couvre une famille (un groupe de coparents). En mensuel, les deux parents peuvent partager le prix à parts égales si les deux l’acceptent. L’annuel est payé par un seul parent. L’autre parent accède à tout, même s’il ne paie pas.' )
 			. duonid_b_p( 'Un prélèvement en cours n’est jamais augmenté sans ton accord. Si l’autre parent arrête de partager, tu es prévenu et tu choisis de continuer seul ou non.' )

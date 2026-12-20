@@ -36,7 +36,7 @@ function duonid_reglages_defaut() {
 				'annuel'  => 6500,
 			),
 		),
-		'essai_jours'      => 14,
+		'essai_jours'      => 7,
 		'ga4'              => '',
 		'google_ads'       => '',
 		'meta_pixel'       => '',
