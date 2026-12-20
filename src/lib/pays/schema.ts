@@ -58,10 +58,14 @@ export const paysSchema = z.object({
       mensuelFamille: z.number().int().positive(),
       mensuelParent: z.number().int().positive(),
       annuelFamille: z.number().int().positive(),
+      /** Essai gratuit sans carte, en jours. */
+      essaiJours: z.number().int().min(0).max(60),
       source: z.string().min(1),
       verifieLe: isoDate,
     })
     .nullable(),
+  /** Délai légal pour prévenir avant un renouvellement annuel (jours avant l'échéance). À confirmer par le juriste. */
+  renouvellement: source.extend({ preavisMinJours: z.number().int().min(0), preavisMaxJours: z.number().int().min(1) }).nullable(),
   taxe: source.extend({ taux: z.number().int().min(0).max(10_000), mode: z.string().min(1) }).nullable(),
   moyensPaiement: z.array(z.string()).nullable(),
   legal: z
@@ -90,6 +94,7 @@ export function manquants(p: Pays): string[] {
   if (!p.envois) m.push("envois (canaux, heures calmes)");
   else if (!p.envois.mentionArret) m.push("envois.mentionArret");
   if (!p.prix) m.push("prix");
+  if (!p.renouvellement) m.push("renouvellement (préavis légal avant un renouvellement annuel)");
   if (!p.taxe) m.push("taxe");
   if (!p.moyensPaiement?.length) m.push("moyensPaiement");
   if (!p.legal) m.push("legal (pages, âge minimum, règles sur les données)");

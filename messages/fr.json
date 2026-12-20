@@ -182,7 +182,17 @@
     "dateFuture": "Choisis une date passée ou aujourd’hui.",
     "tauxRequis": "Indique le taux de change, par exemple 0,92.",
     "ticketTaille": "La photo dépasse 10 Mo.",
-    "ticketType": "Envoie une photo JPEG, PNG ou HEIC."
+    "ticketType": "Envoie une photo JPEG, PNG ou HEIC.",
+    "paysSansPrix": "L’abonnement n’est pas encore proposé dans ton pays.",
+    "dejaAbonne": "Tu as déjà un abonnement pour ces enfants.",
+    "dejaCouvert": "L’abonnement de la famille est déjà payé.",
+    "partageNonPropose": "Le partage doit d’abord être proposé par le parent qui paie.",
+    "partageMensuel": "Le partage existe seulement avec la formule mensuelle.",
+    "pasAbonne": "Aucun abonnement en cours.",
+    "arreterPartageAvant": "Pour passer à l’annuel, arrêtez d’abord le partage.",
+    "montantChange": "Le montant a changé. Vérifie-le avant de confirmer.",
+    "dejaProgramme": "Un changement est déjà prévu.",
+    "lectureSeule": "Lecture seule : pour ajouter ou répondre, l’un de vous deux peut s’abonner dans Argent."
   },
   "email": {
     "codeSujet": "Ton code {app} : {code}",
@@ -195,7 +205,10 @@
     "codeLienCorps": "Ton code pour confirmer ton e-mail : {code}\n\nIl est valable 10 minutes. Si tu n’as rien demandé, ignore ce message.",
     "infoSujet": "{auteur} t’envoie un message sur {app}",
     "infoCorps": "Bonjour,\n\n{texte}\n\nOuvre {app} : {url}\n\nTu ne veux plus recevoir d’e-mails de {app} ? {stop}",
-    "infoBouton": "Ouvrir {app}"
+    "infoBouton": "Ouvrir {app}",
+    "preavisSujet": "Ton abonnement {app} se renouvelle le {date}",
+    "preavisCorps": "Bonjour,\n\nTon abonnement annuel {app} se renouvellera le {date}, pour {montant}.\n\nTu peux l’arrêter avant cette date, en quelques clics : {url}\n\nSi tu ne fais rien, il continue et tu gardes tout.",
+    "preavisBouton": "Voir mon abonnement"
   },
   "planning": {
     "titre": "Planning",
@@ -374,7 +387,8 @@
     "arrives": "{auteur} confirme que tout le monde est bien arrivé ({enfants}).",
     "nouvelles": "{auteur} demande des nouvelles : tout va bien pour {enfants} ?",
     "depense": "{auteur} a ajouté une dépense : {libelle}, {montant}. Ta part : {part}. À accepter ou refuser dans l'appli.",
-    "remboursement": "{auteur} indique t'avoir remboursé {montant}. Confirme la réception dans l'appli."
+    "remboursement": "{auteur} indique t'avoir remboursé {montant}. Confirme la réception dans l'appli.",
+    "abonnement": "{cas, select, propose {{auteur} te propose de partager l’abonnement : {montant} par mois chacun. Ouvre Argent pour accepter.} moitie {{auteur} paie maintenant la moitié de l’abonnement. Ta part passe à {montant} par mois à partir du {date}.} arrete {{auteur} a arrêté le partage de l’abonnement. Vos données restent accessibles. Tu peux continuer seul à {montant} par mois depuis Argent.} other {}}"
   },
   "enfants": {
     "titre": "Enfants",
@@ -514,5 +528,46 @@
     "au": "Au",
     "telecharger": "Télécharger le PDF",
     "releveAide": "Avec l’heure d’envoi, de lecture et la réponse. Ce relevé aide à garder une trace, il n’est pas certifié."
+  },
+  "abonnement": {
+    "titre": "Abonnement",
+    "essai": "Essai gratuit jusqu’au {date}. Sans carte, sans engagement.",
+    "lecture": "Lecture seule : vos données restent visibles et exportables. Pour ajouter ou répondre, l’un de vous deux peut s’abonner.",
+    "parMois": "Par mois, pour toute la famille. {nom} a accès à tout sans payer.",
+    "parAn": "Par an, pour toute la famille. {nom} a accès à tout sans payer. Un e-mail te prévient avant le renouvellement.",
+    "chacun": "{montant} chacun",
+    "partageTexte": "Par mois. Vous partagez l’abonnement de {total}.",
+    "autrePaie": "{nom} paie {montant} par {intervalle, select, year {an} other {mois}}. Tu as accès à tout, même si tu ne participes pas.",
+    "autrePaieMoitie": "{nom} paie la moitié de l’abonnement, {montant} par mois.",
+    "partagePropose": "{nom} te propose de partager l’abonnement : {montant} par mois chacun.",
+    "payerMoitie": "Payer la moitié, {montant}",
+    "sabonnerMensuel": "S’abonner : {montant} par mois",
+    "sabonnerAnnuel": "Annuel : {annuel} au lieu de {douzeMois}",
+    "annuelAide": "Payé une fois par an par un seul parent. Le partage à deux existe seulement en mensuel.",
+    "passerAnnuel": "Passer à l’annuel : {annuel} au lieu de {douzeMois}",
+    "passerAnnuelDetail": "Tu paieras {montant} le {date}, à la fin du mois déjà payé. Rien d’autre n’est prélevé.",
+    "confirmerAnnuel": "Confirmer le passage à l’annuel",
+    "proposerPartage": "Proposer {montant} chacun",
+    "propositionEnvoyee": "Proposition envoyée",
+    "autreSansCompte": "{nom} doit d’abord créer son compte pour payer sa moitié.",
+    "arreterPartage": "Arrêter le partage",
+    "annuelApresPartage": "Pour passer à l’annuel, arrêtez d’abord le partage.",
+    "partageArrete": "{nom} a arrêté le partage. Rien n’augmente sans ton accord : sans réponse, ta part s’arrête à la fin de ta période.",
+    "continuerSeul": "Continuer seul à {montant} par mois",
+    "continuerSeulOk": "Tu passeras à {montant} par mois le {date}.",
+    "programme": "À partir du {date} : {montant} par {intervalle, select, year {an} other {mois}}.",
+    "arretPrevu": "Ton abonnement s’arrête le {date}. Ensuite, vos données restent en lecture seule pour vous deux.",
+    "reprendre": "Reprendre mon abonnement",
+    "arreter": "Arrêter mon abonnement",
+    "arreterDetail": "Tu gardes tout jusqu’au {date}. Ensuite, vous gardez tous les deux la lecture et l’export de vos données.",
+    "confirmerArret": "Confirmer l’arrêt",
+    "portail": "Moyen de paiement et factures",
+    "merci": "Merci ! Ton abonnement est enregistré.",
+    "factice": "Paiement de test",
+    "facticeDetail": "Version de test : aucune carte n’est demandée et aucun argent ne circule.",
+    "facticeMontant": "{montant} par {intervalle, select, year {an} other {mois}}",
+    "facticeEssai": "Rien n’est prélevé avant la fin de l’essai, le {date}.",
+    "facticePayer": "Confirmer le paiement de test",
+    "retour": "Retour"
   }
 }

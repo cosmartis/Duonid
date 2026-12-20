@@ -290,7 +290,7 @@ Un coffre pour les papiers importants : livret de famille, carte d'identité et 
 - Passage du mensuel à l'annuel à tout moment, avec le montant exact affiché avant l'accord. Un parent qui partage à 3,50 € ne passe à l'annuel qu'après l'arrêt propre du partage, sans double paiement.
 - Avant chaque renouvellement annuel : e-mail avec la date, le montant et un lien pour arrêter, dans le délai prévu par la loi du pays. Fais confirmer par le juriste ce délai, le droit de rétractation et les règles de remboursement.
 - Prix et devise par pays, en configuration : 7 € et 59 € sont les prix de la France, pas une conversion automatique ailleurs.
-- Essai de 14 jours sans carte bancaire.
+- Essai de 7 jours sans engagement et sans carte bancaire (décision de Hamid du 2026-12-20, remplace 14 jours), réglable par pays.
 - Stripe Billing : page de paiement, portail client, factures, webhooks signés et traités une seule fois.
 - Partage : deux abonnements à 3,50 €. Si l'un s'arrête, préviens l'autre et propose-lui 7 €. **N'augmente jamais un prélèvement sans son accord.**
 - Si les deux parents n'ont pas la même devise, chacun paie la moitié au prix de son pays.

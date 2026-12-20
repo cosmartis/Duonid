@@ -10,6 +10,10 @@ import { PrismaClient } from "../generated/prisma/client";
 import { rafraichirVacancesFrance } from "./vacances";
 import { traiterEnvois } from "./envois";
 import { creerOccurrencesMensuelles } from "./mensuelles";
+import { appliquerEcheances, envoyerPreavis } from "../lib/abonnement";
+import { paiementDepuisEnv } from "../lib/paiement";
+import { emailPreavis } from "../lib/email/modeles";
+import { getPays } from "../lib/pays";
 import { expediteurDepuisEnv } from "../lib/email";
 
 const DATABASE_URL = process.env.DATABASE_URL;
@@ -18,7 +22,7 @@ if (!DATABASE_URL) throw new Error("DATABASE_URL manquante");
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: DATABASE_URL }) });
 const boss = new PgBoss({ connectionString: DATABASE_URL, schema: "pgboss" });
 
-export const QUEUES = { nettoyage: "nettoyage", vacances: "vacances", envois: "envois", mensuelles: "mensuelles" } as const;
+export const QUEUES = { nettoyage: "nettoyage", vacances: "vacances", envois: "envois", mensuelles: "mensuelles", abonnements: "abonnements" } as const;
 
 /** Efface les codes de connexion de plus d'un jour et les sessions expirées ou fermées depuis 30 jours. */
 export async function nettoyage(now = new Date()): Promise<{ codes: number; sessions: number; appareils: number }> {
@@ -69,6 +73,30 @@ async function main() {
     if (n) console.log("mensuelles", JSON.stringify({ creees: n }));
   });
   await boss.send(QUEUES.mensuelles, {}, { singletonKey: "demarrage" });
+  // Abonnements : fins, débuts programmés, renouvellements factices, e-mail avant le renouvellement annuel.
+  const paiement = await paiementDepuisEnv();
+  await boss.createQueue(QUEUES.abonnements);
+  await boss.schedule(QUEUES.abonnements, "5 * * * *");
+  await boss.work(QUEUES.abonnements, async () => {
+    const echeances = await appliquerEcheances(db, paiement);
+    const preavis = await envoyerPreavis(
+      db,
+      (v) =>
+        sender.send(
+          emailPreavis({
+            ...v,
+            url: `${cfg.appUrl}/argent`,
+            app: cfg.appName,
+            idempotencyKey: `preavis-${v.abonnementId}-${v.le.toISOString()}`,
+          }),
+        ),
+      (code) => {
+        const r = getPays(code)?.renouvellement;
+        return r ? { min: r.preavisMinJours, max: r.preavisMaxJours } : null;
+      },
+    );
+    if (echeances || preavis) console.log("abonnements", JSON.stringify({ echeances, preavis }));
+  });
   console.log("worker_pret");
 
   const stop = async () => {

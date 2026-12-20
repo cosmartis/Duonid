@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import type { PlanningDemande } from "@/generated/prisma/client";
 import { db } from "./db";
+import { exigerEcriture } from "./ecriture";
 import { requireMember } from "./access";
 import { appendJournal } from "./journal";
 import { NotFoundError, UnauthenticatedError, ValidationError } from "./errors";
@@ -194,6 +195,7 @@ export const rythmeSchema = z.object({
 /** Propose un rythme. Il ne s'applique qu'après l'accord de l'autre parent, et jamais au passé. */
 export async function proposerRythme(actor: SessionUser | null, groupId: string, raw: z.input<typeof rythmeSchema>) {
   const me = await requireMember(actor, groupId, "famille.gerer");
+  await exigerEcriture(groupId);
   const r = rythmeSchema.safeParse(raw);
   if (!r.success) throw new ValidationError();
   const input = r.data;
@@ -221,6 +223,7 @@ export async function proposerRythme(actor: SessionUser | null, groupId: string,
 /** Échange d'un jour : la nuit passe chez l'autre parent que celui prévu. */
 export async function proposerEchange(actor: SessionUser | null, groupId: string, nuit: string) {
   const me = await requireMember(actor, groupId, "famille.gerer");
+  await exigerEcriture(groupId);
   if (!civil.safeParse(nuit).success) throw new ValidationError();
   verifierFutur(nuit, await aujourdhui(groupId));
   const data = await donneesAcceptees(groupId);
@@ -243,6 +246,7 @@ export const periodeSchema = z.object({
 /** Partage d'une période (vacances ou dates libres) : entière ou moitié-moitié, jour du relais modifiable. */
 export async function proposerPeriode(actor: SessionUser | null, groupId: string, raw: z.input<typeof periodeSchema>) {
   const me = await requireMember(actor, groupId, "famille.gerer");
+  await exigerEcriture(groupId);
   const r = periodeSchema.safeParse(raw);
   if (!r.success) throw new ValidationError();
   const p = r.data;
@@ -414,6 +418,7 @@ export async function ajouterVacances(
   input: { libelle: string; premiereNuit: string; derniereNuit: string },
 ) {
   const me = await requireMember(actor, groupId, "famille.gerer");
+  await exigerEcriture(groupId);
   const libelle = input.libelle.trim().slice(0, 80);
   if (!libelle || !civil.safeParse(input.premiereNuit).success || !civil.safeParse(input.derniereNuit).success) {
     throw new ValidationError();
@@ -436,6 +441,7 @@ export async function ajouterVacances(
 /** Import d'un fichier iCal de vacances pour le groupe. Retourne le nombre de périodes ajoutées. */
 export async function importerVacancesIcal(actor: SessionUser | null, groupId: string, texte: string) {
   const me = await requireMember(actor, groupId, "famille.gerer");
+  await exigerEcriture(groupId);
   if (texte.length > 500_000) throw new ValidationError();
   const periodes = periodesDepuisIcal(texte).slice(0, 100);
   const g = await db.coparentGroup.findUniqueOrThrow({ where: { id: groupId } });

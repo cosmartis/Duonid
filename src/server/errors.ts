@@ -35,3 +35,10 @@ export class UnauthenticatedError extends AppError {
     super("erreurs.connexionRequise", 401);
   }
 }
+
+/** Groupe sans abonnement ni essai : lecture et export seulement (règle 7). */
+export class LectureSeuleError extends AppError {
+  constructor() {
+    super("erreurs.lectureSeule", 403);
+  }
+}

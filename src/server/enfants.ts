@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { db } from "./db";
+import { exigerEcriture } from "./ecriture";
 import { requireMember } from "./access";
 import { appendJournal } from "./journal";
 import { NotFoundError, UnauthenticatedError, ValidationError } from "./errors";
@@ -161,6 +162,7 @@ export const activiteSchema = z.object({
 
 export async function ajouterActivite(actor: SessionUser | null, groupId: string, raw: z.input<typeof activiteSchema>) {
   const me = await requireMember(actor, groupId, "famille.gerer");
+  await exigerEcriture(groupId);
   const r = activiteSchema.safeParse(raw);
   if (!r.success) throw new ValidationError();
   const a = r.data;
@@ -201,6 +203,7 @@ export async function retirerActivite(actor: SessionUser | null, activiteId: str
 
 export async function ajouterDevoir(actor: SessionUser | null, groupId: string, raw: { childId: string; texte: string; pourLe: string }) {
   const me = await requireMember(actor, groupId, "famille.gerer");
+  await exigerEcriture(groupId);
   const texte = texteCourt(80).safeParse(raw.texte);
   if (!texte.success || !civil.safeParse(raw.pourLe).success) throw new ValidationError();
   const enfant = await enfantDuGroupe(groupId, raw.childId);
@@ -234,6 +237,7 @@ export async function setInfoEnfant(actor: SessionUser | null, childId: string, 
   const c = await db.child.findUnique({ where: { id: childId } });
   if (!c) throw new NotFoundError();
   const me = await requireMember(actor, c.groupId, "famille.gerer");
+  await exigerEcriture(c.groupId);
   if (!(CLES_INFOS as readonly string[]).includes(cle)) throw new ValidationError();
   const v = valeur.trim().slice(0, 120);
   await db.$transaction(async (tx) => {
@@ -257,6 +261,7 @@ export async function setInfoEnfant(actor: SessionUser | null, childId: string, 
 /** Carnet de relais : devoirs restants, sac à préparer et nouvelles, envoyés en un geste. */
 export async function envoyerCarnet(actor: SessionUser | null, groupId: string, raw: { sac: string[]; nouvelles: string }) {
   const me = await requireMember(actor, groupId, "famille.gerer");
+  await exigerEcriture(groupId);
   const sac = raw.sac.map((s) => s.trim().slice(0, 60)).filter(Boolean).slice(0, 20);
   const nouvelles = raw.nouvelles.trim().slice(0, 500);
   const { g } = await contexteGroupe(groupId);
@@ -274,6 +279,7 @@ export async function envoyerCarnet(actor: SessionUser | null, groupId: string, 
 /** « Bien arrivés » : envoyé tout de suite, c'est une nouvelle du jour même. */
 export async function bienArrives(actor: SessionUser | null, groupId: string) {
   const me = await requireMember(actor, groupId, "famille.gerer");
+  await exigerEcriture(groupId);
   const { g } = await contexteGroupe(groupId);
   await db.$transaction(async (tx) => {
     await messageAuAutre(tx, groupId, me.id, "arrives", { enfants: g.children.map((c) => c.displayName) }, true);
@@ -287,6 +293,7 @@ export async function bienArrives(actor: SessionUser | null, groupId: string) {
 
 export async function demanderNouvelles(actor: SessionUser | null, groupId: string) {
   const me = await requireMember(actor, groupId, "famille.gerer");
+  await exigerEcriture(groupId);
   const { g } = await contexteGroupe(groupId);
   const enCours = await db.message.count({ where: { groupId, auteurId: me.id, type: "nouvelles", reponduLe: null, createdAt: { gte: new Date(Date.now() - 12 * 3600 * 1000) } } });
   if (enCours) throw new ValidationError("erreurs.dejaDemande");

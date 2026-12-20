@@ -27,6 +27,7 @@ Tenu à jour à chaque étape (CLAUDE.md, section 9). Brouillon à faire relire 
 | Messages entre parents (carnet de relais, nouvelles) | Informer l'autre parent | Durée du groupe | Hébergeur VPS ; Brevo pour l'e-mail | UE |
 | Dépenses et remboursements (libellé, montant, devise, taux, dates, réponses) | Partager les frais des enfants, calculer le solde, relevés PDF | Durée du groupe ; historique non modifiable | Hébergeur VPS | UE |
 | Photos de tickets (JPEG réencodé, sans métadonnées ni position) | Justifier une dépense auprès de l'autre parent | Durée du groupe | Stockage compatible S3 (à choisir) | UE |
+| Abonnement (formule, montant, période, identifiants client et abonnement du prestataire) et paiements reçus | Facturer l'abonnement, donner l'accès, prévenir avant le renouvellement | Durée de l'abonnement, puis durée légale de conservation comptable (à confirmer par le juriste) | Hébergeur VPS ; Stripe (paiement, cartes, factures) | UE ; Stripe : à vérifier selon l'entité Stripe du compte |
 | Liste d'attente (e-mail, pays, langue) | Prévenir à l'ouverture du pays | Jusqu'à l'ouverture ou la demande d'effacement | Hébergeur VPS | UE |
 
 Brevo est branché (envoi des e-mails, activé par EMAIL_PROVIDER=brevo) : pays et sous-traitants à confirmer dans son contrat. Prestataires à ajouter quand ils seront branchés : Stripe (étape 6), API Claude (étape 7), stockage S3 UE (étapes 5 et 7).
