@@ -211,6 +211,10 @@
     "affiliation": {
       "dejaCandidat": "Tu as déjà proposé ta candidature.",
       "raison": "Écris la raison de cette décision."
+    },
+    "paiementParents": {
+      "rienADevoir": "Tu ne dois rien pour l’instant.",
+      "compteAutre": "L’autre parent n’a pas encore activé la réception des paiements."
     }
   },
   "email": {
@@ -409,7 +413,8 @@
     "remboursement": "{auteur} indique t'avoir remboursé {montant}. Confirme la réception dans l'appli.",
     "abonnement": "{cas, select, propose {{auteur} te propose de partager l’abonnement : {montant} par mois chacun. Ouvre Argent pour accepter.} moitie {{auteur} paie maintenant la moitié de l’abonnement. Ta part passe à {montant} par mois à partir du {date}.} arrete {{auteur} a arrêté le partage de l’abonnement. Vos données restent accessibles. Tu peux continuer seul à {montant} par mois depuis Argent.} other {}}",
     "documentDemande": "{auteur} te demande un document : {quoi}. Tu choisis de le partager ou non, dans Enfants, puis Papiers.",
-    "documentExpire": "{quoi} expire le {date}. Pensez au renouvellement."
+    "documentExpire": "{quoi} expire le {date}. Pensez au renouvellement.",
+    "paiementRecu": "{auteur} t’a payé {montant} en ligne. Le solde est à jour."
   },
   "enfants": {
     "titre": "Enfants",
@@ -803,5 +808,20 @@
     "ligneAffilie": "{nom} · {code} · {statut} · {site}",
     "ligneVersement": "{nom} · {mois} · {montant}",
     "aucun": "Rien pour l’instant."
+  },
+  "paiementParents": {
+    "titre": "Payer en ligne",
+    "intro": "Le paiement va directement sur le compte de {autre}, sans passer par nous. Aucune commission.",
+    "recevoir": "Recevoir les paiements de {autre}",
+    "recevoirAide": "Notre prestataire de paiement vérifie ton identité une fois, puis l’argent arrive directement sur ton compte.",
+    "reprendre": "Terminer mon inscription",
+    "pret": "Tu peux recevoir les paiements de {autre}.",
+    "payer": "Payer {montant} à {autre}",
+    "payerAide": "Montant exact de ton solde. Le paiement apparaît ensuite dans le détail du calcul.",
+    "autrePasPret": "{autre} n’a pas encore activé la réception des paiements. Tu peux noter un remboursement à la main.",
+    "enAttente": "Paiement de {montant} en cours.",
+    "facticeTitre": "Paiement de test",
+    "facticeTexte": "Version de test : aucun argent ne bouge. Confirme pour simuler le paiement de {montant}.",
+    "facticeConfirmer": "Simuler le paiement"
   }
 }

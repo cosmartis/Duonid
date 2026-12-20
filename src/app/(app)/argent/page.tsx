@@ -11,6 +11,7 @@ import { TEXTE_SUR_COULEUR } from "@/lib/planning/couleurs";
 import { OneClick } from "../famille/EditSheet";
 import { FormDepense, FormRemboursement } from "@/components/argent/ArgentForms";
 import { SectionAbonnement } from "@/components/argent/Abonnement";
+import { SectionPaiementParents } from "@/components/argent/PaiementParents";
 import {
   annulerDepenseAction,
   arreterMensuelleAction,
@@ -198,6 +199,7 @@ export default async function ArgentPage({ searchParams }: PageProps<"/argent">)
         </section>
       ) : null}
 
+      <SectionPaiementParents user={user} groupId={g.id} autreNom={autreNom || (g.otherParent?.displayName ?? "")} retour={sp.compte === "retour"} />
       <SectionAbonnement user={user} groupId={g.id} autreNom={autreNom || (g.otherParent?.displayName ?? "")} merci={sp.abonnement === "ok"} />
     </div>
   );

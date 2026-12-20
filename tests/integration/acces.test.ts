@@ -17,6 +17,7 @@ import * as position from "@/server/position";
 import * as assistant from "@/server/assistant";
 import * as documents from "@/server/documents";
 import * as affiliation from "@/server/affiliation";
+import * as paiementParents from "@/server/paiement-parents";
 import { addDays, civilDateInZone } from "@/lib/dates";
 import type { SessionUser } from "@/server/auth";
 import { makeFamily, signIn, uniqueEmail } from "../support/helpers";
@@ -89,6 +90,10 @@ type Call = (actor: SessionUser | null) => Promise<unknown>;
 
 /** Fonctions sur une ressource de famille : [nom, appel, les proches sont-ils refusés ?] */
 const GUARDED: Record<string, { call: Call; procheDenied: boolean }> = {
+  getPaiementParents: { call: (a) => paiementParents.getPaiementParents(a, ctx.groupId), procheDenied: true },
+  ouvrirCompteReception: { call: (a) => paiementParents.ouvrirCompteReception(a, ctx.groupId), procheDenied: true },
+  payerSolde: { call: (a) => paiementParents.payerSolde(a, ctx.groupId, 1), procheDenied: true },
+  confirmerPaiementFactice: { call: (a) => paiementParents.confirmerPaiementFactice(a, "pp-inconnu"), procheDenied: true },
   // Administration : réservée aux adresses de ADMIN_EMAILS.
   listeAffiliesAdmin: { call: (a) => affiliation.listeAffiliesAdmin(a), procheDenied: true },
   deciderAffilie: { call: (a) => affiliation.deciderAffilie(a, "x", "VALIDE", ""), procheDenied: true },
@@ -196,6 +201,7 @@ const GUARDED: Record<string, { call: Call; procheDenied: boolean }> = {
 
 /** Fonctions qui n'agissent que sur la personne elle-même (aucun identifiant de ressource en entrée). */
 const SELF_ONLY = new Set([
+  "actualiserCompteReception",
   "candidater",
   "getEspaceAffilie",
   "releveAffilie",
@@ -218,6 +224,10 @@ const SELF_ONLY = new Set([
 ]);
 /** Fonctions publiques par nature (avant connexion) ou utilitaires sans donnée. */
 const PUBLIC = new Set([
+  // Webhook Connect : signature du fournisseur vérifiée avant (tests dans paiement-parents.test.ts).
+  "traiterEvenementConnect",
+  "getPaiementParentsFournisseur",
+  "setPaiementParents",
   // Lien d'affilié : compte un clic, sans donnée ; IBAN : calcul pur ; estAdmin : lecture de la configuration.
   "visiterLienAffilie",
   "ibanValide",
@@ -291,7 +301,7 @@ describe("accès interdit", () => {
   });
 
   it("chaque fonction serveur exportée a son test d'accès", () => {
-    const exported = [...Object.entries(famille), ...Object.entries(auth), ...Object.entries(planning), ...Object.entries(liens), ...Object.entries(enfants), ...Object.entries(argent), ...Object.entries(releve), ...Object.entries(abonnement), ...Object.entries(position), ...Object.entries(assistant), ...Object.entries(documents), ...Object.entries(affiliation)]
+    const exported = [...Object.entries(famille), ...Object.entries(auth), ...Object.entries(planning), ...Object.entries(liens), ...Object.entries(enfants), ...Object.entries(argent), ...Object.entries(releve), ...Object.entries(abonnement), ...Object.entries(position), ...Object.entries(assistant), ...Object.entries(documents), ...Object.entries(affiliation), ...Object.entries(paiementParents)]
       .filter(([, v]) => typeof v === "function")
       .map(([k]) => k);
     const missing = exported.filter((k) => !(k in GUARDED) && !SELF_ONLY.has(k) && !PUBLIC.has(k));

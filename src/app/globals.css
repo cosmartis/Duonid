@@ -56,6 +56,11 @@ p {
   margin: 0;
 }
 
+/* Mots très longs (langues allongées, adresses) : jamais de débordement. */
+h1, h2, h3, p, li, a, label, summary {
+  overflow-wrap: anywhere;
+}
+
 h1,
 h2,
 h3 {

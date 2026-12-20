@@ -211,6 +211,10 @@
     "affiliation": {
       "dejaCandidat": "You’ve already applied.",
       "raison": "Write the reason for this decision."
+    },
+    "paiementParents": {
+      "rienADevoir": "You don’t owe anything right now.",
+      "compteAutre": "The other parent hasn’t enabled receiving payments yet."
     }
   },
   "email": {
@@ -409,7 +413,8 @@
     "remboursement": "{auteur} says they paid you back {montant}. Confirm you received it in the app.",
     "abonnement": "{cas, select, propose {{auteur} suggests sharing the subscription: {montant} per month each. Open Money to accept.} moitie {{auteur} now pays half of the subscription. Your share becomes {montant} per month from {date}.} arrete {{auteur} stopped sharing the subscription. Your data stays available. You can continue alone at {montant} per month from Money.} other {}}",
     "documentDemande": "{auteur} is asking you for a document: {quoi}. You decide whether to share it, in Children, then Papers.",
-    "documentExpire": "{quoi} expires on {date}. Remember to renew it."
+    "documentExpire": "{quoi} expires on {date}. Remember to renew it.",
+    "paiementRecu": "{auteur} paid you {montant} online. The balance is up to date."
   },
   "enfants": {
     "titre": "Children",
@@ -803,5 +808,20 @@
     "ligneAffilie": "{nom} · {code} · {statut} · {site}",
     "ligneVersement": "{nom} · {mois} · {montant}",
     "aucun": "Nothing yet."
+  },
+  "paiementParents": {
+    "titre": "Pay online",
+    "intro": "The payment goes straight to {autre}’s account, without going through us. No commission.",
+    "recevoir": "Receive payments from {autre}",
+    "recevoirAide": "Our payment provider checks your identity once, then the money goes straight to your account.",
+    "reprendre": "Finish my sign-up",
+    "pret": "You can receive payments from {autre}.",
+    "payer": "Pay {montant} to {autre}",
+    "payerAide": "The exact amount of your balance. The payment then appears in the calculation details.",
+    "autrePasPret": "{autre} hasn’t enabled receiving payments yet. You can record a repayment by hand.",
+    "enAttente": "Payment of {montant} in progress.",
+    "facticeTitre": "Test payment",
+    "facticeTexte": "Test version: no money moves. Confirm to simulate the payment of {montant}.",
+    "facticeConfirmer": "Simulate payment"
   }
 }

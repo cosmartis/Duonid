@@ -131,6 +131,8 @@ export function texteMessage(locale: string, type: string, p: Record<string, unk
       const m = (n: unknown) => formatMoney({ amount: Number(n), currency: String(p.devise) }, locale);
       return t("depense", { auteur, libelle: String(p.libelle ?? ""), montant: m(p.montant), part: m(p.part) });
     }
+    case "paiementRecu":
+      return t("paiementRecu", { auteur, montant: formatMoney({ amount: Number(p.montant), currency: String(p.devise) }, locale) });
     case "remboursement":
       return t("remboursement", { auteur, montant: formatMoney({ amount: Number(p.montant), currency: String(p.devise) }, locale) });
     case "documentDemande":

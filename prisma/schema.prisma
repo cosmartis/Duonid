@@ -774,3 +774,39 @@ model VersementAffilie {
 
   @@unique([affilieId, mois, devise])
 }
+
+/// Compte de réception d'un parent chez le fournisseur (Stripe Connect). L'argent va directement sur ce compte, jamais sur le nôtre.
+model CompteReception {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  fournisseur   String
+  fournisseurId String   @unique
+  pays          String
+  /// Le fournisseur accepte des paiements sur ce compte (identité vérifiée).
+  pret          Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+enum StatutPaiementParent {
+  EN_ATTENTE
+  PAYE
+  ECHOUE
+}
+
+/// Paiement du solde d'un parent à l'autre. Une fois payé, il devient un remboursement accepté.
+model PaiementParent {
+  id              String               @id @default(cuid())
+  groupId         String
+  deId            String
+  aId             String
+  montant         Int
+  devise          String
+  statut          StatutPaiementParent @default(EN_ATTENTE)
+  fournisseurId   String?              @unique
+  remboursementId String?              @unique
+  payeLe          DateTime?
+  createdAt       DateTime             @default(now())
+
+  @@index([groupId])
+}
