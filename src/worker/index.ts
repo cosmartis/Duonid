@@ -20,14 +20,15 @@ import { emailPreavis } from "../lib/email/modeles";
 import { getPays } from "../lib/pays";
 import { expediteurDepuisEnv } from "../lib/email";
 import { pushDepuisEnv } from "../lib/push";
+import { cleDepuisEnv, sauvegarder, stockageSauvegardeDepuisEnv } from "../lib/sauvegarde";
 
-const DATABASE_URL = process.env.DATABASE_URL;
+const DATABASE_URL: string = process.env.DATABASE_URL ?? "";
 if (!DATABASE_URL) throw new Error("DATABASE_URL manquante");
 
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: DATABASE_URL }) });
 const boss = new PgBoss({ connectionString: DATABASE_URL, schema: "pgboss" });
 
-export const QUEUES = { nettoyage: "nettoyage", vacances: "vacances", envois: "envois", mensuelles: "mensuelles", abonnements: "abonnements" } as const;
+export const QUEUES = { nettoyage: "nettoyage", sauvegarde: "sauvegarde", vacances: "vacances", envois: "envois", mensuelles: "mensuelles", abonnements: "abonnements" } as const;
 
 /** Efface les codes de connexion de plus d'un jour et les sessions expirées ou fermées depuis 30 jours. */
 export async function nettoyage(now = new Date()): Promise<{ codes: number; sessions: number; appareils: number; ia: number }> {
@@ -56,6 +57,20 @@ async function main() {
     const rappels = await rappelsExpiration(db);
     // Journal technique sans donnée personnelle.
     console.log("nettoyage", JSON.stringify({ ...r, documents, rappels }));
+  });
+  // Sauvegarde chiffrée chaque nuit, copiée hors du serveur, 30 jours conservés.
+  await boss.createQueue(QUEUES.sauvegarde);
+  await boss.schedule(QUEUES.sauvegarde, "30 2 * * *");
+  await boss.work(QUEUES.sauvegarde, async () => {
+    try {
+      const r = await sauvegarder({ databaseUrl: DATABASE_URL, stockage: stockageSauvegardeDepuisEnv(), cle: cleDepuisEnv() });
+      await db.sauvegarde.create({ data: r });
+      console.log("sauvegarde", JSON.stringify({ taille: r.taille }));
+    } catch (e) {
+      // La surveillance voit l'absence de sauvegarde récente (/api/sante) et alerte Hamid.
+      console.error("sauvegarde_echec", e instanceof Error ? e.message.slice(0, 200) : "inconnu");
+      throw e;
+    }
   });
   await boss.createQueue(QUEUES.vacances);
   await boss.schedule(QUEUES.vacances, "40 3 * * *"); // chaque nuit

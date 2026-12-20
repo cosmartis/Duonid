@@ -215,7 +215,8 @@
     "paiementParents": {
       "rienADevoir": "You don’t owe anything right now.",
       "compteAutre": "The other parent hasn’t enabled receiving payments yet."
-    }
+    },
+    "accesReserve": "The app is in private testing for now. Leave your email on the website to hear when it opens."
   },
   "email": {
     "codeSujet": "Your {app} code: {code}",

@@ -1,0 +1,17 @@
+# À utiliser SEULEMENT si nginx tourne déjà sur le VPS (voir le rapport d'inspection).
+# On ajoute ce fichier sans modifier ceux des autres sites, puis : nginx -t && systemctl reload nginx
+# Certificat : certbot --nginx -d app.example.com (remplace app.example.com par l'adresse réelle).
+server {
+    listen 80;
+    server_name app.example.com;
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        client_max_body_size 45m;
+        # Pas de journal d'accès : les adresses contiennent des jetons de lien.
+        access_log off;
+    }
+}

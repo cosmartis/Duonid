@@ -5,6 +5,7 @@ import { hashSecret, randomCode, randomToken, safeEqual } from "./crypto";
 import { getEmailSender } from "./email";
 import { RateLimitError, UnauthenticatedError, ValidationError, NotFoundError } from "./errors";
 import { emailCodeMessage } from "./email/templates";
+import { accesAutorise } from "@/lib/acces";
 
 const CODE_TTL_MS = 10 * 60 * 1000;
 const CODE_MAX_ATTEMPTS = 5;
@@ -29,6 +30,7 @@ export function normalizeEmail(raw: string): string {
 /** Envoie un code de connexion. Ne révèle jamais si l'adresse a déjà un compte. */
 export async function requestLoginCode(input: { email: string; ip: string | null; locale: string }): Promise<void> {
   const email = normalizeEmail(input.email);
+  if (!accesAutorise(email)) throw new ValidationError("erreurs.accesReserve");
   const since = new Date(Date.now() - WINDOW_MS);
   const ipHash = input.ip ? hashSecret(input.ip, "ip") : null;
   const [byEmail, byIp] = await Promise.all([
@@ -57,6 +59,7 @@ export async function verifyLoginCode(input: {
 }): Promise<{ token: string; userId: string; isNew: boolean }> {
   const email = normalizeEmail(input.email);
   const code = input.code.replace(/\s/g, "");
+  if (!accesAutorise(email)) throw new ValidationError("erreurs.accesReserve");
   if (!/^\d{6}$/.test(code)) throw new ValidationError("erreurs.codeInvalide");
 
   const last = await db.loginCode.findFirst({ where: { email }, orderBy: { createdAt: "desc" } });

@@ -838,3 +838,11 @@ model AgendaLien {
 
   @@index([memberId])
 }
+
+/// Sauvegardes quotidiennes de la base (chiffrées, copiées hors du serveur). Sert à la surveillance.
+model Sauvegarde {
+  id        String   @id @default(cuid())
+  cle       String
+  taille    Int
+  createdAt DateTime @default(now())
+}
