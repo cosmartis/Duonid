@@ -286,7 +286,7 @@ Un coffre pour les papiers importants : livret de famille, carte d'identité et 
 ## 7. Abonnement
 
 - **Mensuel** : 7 € par mois et par famille, ou 3,50 € par parent si les deux acceptent.
-- **Annuel** : 59 € par an et par famille, mis en avant sur la page de prix et dans l'application. Affiche le vrai calcul : 59 € au lieu de 84 €. Payé par un seul parent : le partage à deux n'existe qu'en mensuel.
+- **Annuel** : 65 € par an et par famille (décision de Hamid du 2026-12-20, remplace 59 €), mis en avant sur la page de prix et dans l'application. Affiche le vrai calcul : 65 € au lieu de 84 €. Payé par un seul parent : le partage à deux n'existe qu'en mensuel.
 - Passage du mensuel à l'annuel à tout moment, avec le montant exact affiché avant l'accord. Un parent qui partage à 3,50 € ne passe à l'annuel qu'après l'arrêt propre du partage, sans double paiement.
 - Avant chaque renouvellement annuel : e-mail avec la date, le montant et un lien pour arrêter, dans le délai prévu par la loi du pays. Fais confirmer par le juriste ce délai, le droit de rétractation et les règles de remboursement.
 - Prix et devise par pays, en configuration : 7 € et 59 € sont les prix de la France, pas une conversion automatique ailleurs.

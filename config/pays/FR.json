@@ -66,8 +66,8 @@
   "prix": {
     "mensuelFamille": 700,
     "mensuelParent": 350,
-    "annuelFamille": 5900,
-    "source": "Hamid, CLAUDE.md section 7",
+    "annuelFamille": 6500,
+    "source": "Hamid, CLAUDE.md section 7 ; annuel 65 € décidé par Hamid le 2026-12-20",
     "verifieLe": "2026-12-20"
   },
   "taxe": null,
