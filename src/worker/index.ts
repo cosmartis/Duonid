@@ -11,6 +11,8 @@ import { rafraichirVacancesFrance } from "./vacances";
 import { traiterEnvois } from "./envois";
 import { creerOccurrencesMensuelles } from "./mensuelles";
 import { effacerPositions } from "./positions";
+import { effacerDocuments, rappelsExpiration } from "./documents";
+import { stockageDepuisEnv } from "../lib/stockage";
 import { appliquerEcheances, envoyerPreavis } from "../lib/abonnement";
 import { paiementDepuisEnv } from "../lib/paiement";
 import { emailPreavis } from "../lib/email/modeles";
@@ -48,8 +50,10 @@ async function main() {
   await boss.schedule(QUEUES.nettoyage, "17 * * * *"); // chaque heure
   await boss.work(QUEUES.nettoyage, async () => {
     const r = await nettoyage();
+    const documents = await effacerDocuments(db, stockageDepuisEnv());
+    const rappels = await rappelsExpiration(db);
     // Journal technique sans donnée personnelle.
-    console.log("nettoyage", JSON.stringify(r));
+    console.log("nettoyage", JSON.stringify({ ...r, documents, rappels }));
   });
   await boss.createQueue(QUEUES.vacances);
   await boss.schedule(QUEUES.vacances, "40 3 * * *"); // chaque nuit

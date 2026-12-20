@@ -11,6 +11,7 @@ import { FormActivite, FormCarnet, FormDevoir, FormInfos } from "@/components/en
 import { MarquerLu } from "@/components/enfants/Lu";
 import { PartagePosition } from "@/components/enfants/Position";
 import { getPositions } from "@/server/position";
+import { fonctionActive } from "@/lib/pays";
 
 export default async function EnfantsPage({ searchParams }: PageProps<"/enfants">) {
   const sp = await searchParams;
@@ -38,6 +39,11 @@ export default async function EnfantsPage({ searchParams }: PageProps<"/enfants"
         {estParent ? (
           <Link className="lk" href="/famille">
             {t("gererFamille")}
+          </Link>
+        ) : null}
+        {estParent && fonctionActive("DOCUMENTS", g.countryCode) ? (
+          <Link className="lk" href={`/enfants/papiers?${new URLSearchParams({ g: g.id }).toString()}`}>
+            {t("papiers")}
           </Link>
         ) : null}
       </div>

@@ -15,6 +15,7 @@ import * as releve from "@/server/releve";
 import * as abonnement from "@/server/abonnement";
 import * as position from "@/server/position";
 import * as assistant from "@/server/assistant";
+import * as documents from "@/server/documents";
 import { addDays, civilDateInZone } from "@/lib/dates";
 import type { SessionUser } from "@/server/auth";
 import { makeFamily, signIn, uniqueEmail } from "../support/helpers";
@@ -87,6 +88,18 @@ type Call = (actor: SessionUser | null) => Promise<unknown>;
 
 /** Fonctions sur une ressource de famille : [nom, appel, les proches sont-ils refusés ?] */
 const GUARDED: Record<string, { call: Call; procheDenied: boolean }> = {
+  listDocuments: { call: (a) => documents.listDocuments(a, ctx.groupId), procheDenied: true },
+  getDocument: { call: (a) => documents.getDocument(a, "doc-inconnu"), procheDenied: true },
+  lireDocument: { call: (a) => documents.lireDocument(a, "doc-inconnu", "voir", "0", "x"), procheDenied: true },
+  telechargerDossier: { call: (a) => documents.telechargerDossier(a, ctx.groupId, "0", "x"), procheDenied: true },
+  ajouterDocument: { call: (a) => documents.ajouterDocument(a, ctx.groupId, {}, []), procheDenied: true },
+  modifierDocument: { call: (a) => documents.modifierDocument(a, "doc-inconnu", {}), procheDenied: true },
+  changerVisibilite: { call: (a) => documents.changerVisibilite(a, "doc-inconnu", "PARTAGE"), procheDenied: true },
+  supprimerDocument: { call: (a) => documents.supprimerDocument(a, "doc-inconnu"), procheDenied: true },
+  restaurerDocument: { call: (a) => documents.restaurerDocument(a, "doc-inconnu"), procheDenied: true },
+  demanderDocument: { call: (a) => documents.demanderDocument(a, ctx.groupId, { type: "cni" }), procheDenied: true },
+  partagerHorsFamille: { call: (a) => documents.partagerHorsFamille(a, "doc-inconnu", {}), procheDenied: true },
+  annulerLienDocument: { call: (a) => documents.annulerLienDocument(a, "lien-inconnu"), procheDenied: true },
   getAssistant: { call: (a) => assistant.getAssistant(a, ctx.groupId), procheDenied: true },
   poserQuestion: { call: (a) => assistant.poserQuestion(a, ctx.groupId, "Bonjour"), procheDenied: true },
   effacerConversation: { call: (a) => assistant.effacerConversation(a, ctx.groupId), procheDenied: true },
@@ -175,6 +188,9 @@ const GUARDED: Record<string, { call: Call; procheDenied: boolean }> = {
 
 /** Fonctions qui n'agissent que sur la personne elle-même (aucun identifiant de ressource en entrée). */
 const SELF_ONLY = new Set([
+  "documentsVerifies",
+  "demanderCodeDocuments",
+  "verifierCodeDocuments",
   "consentirIA",
   "envoyerTicket",
   "setMesCouleurs",
@@ -190,6 +206,12 @@ const SELF_ONLY = new Set([
 ]);
 /** Fonctions publiques par nature (avant connexion) ou utilitaires sans donnée. */
 const PUBLIC = new Set([
+  // Lien hors famille : jeton puis code (tests dans documents.test.ts). Liens signés : fabriques sans donnée.
+  "etatLienExterne",
+  "ouvrirLienExterne",
+  "lienDocument",
+  "lienDossier",
+  "setAntivirus",
   "setAssistantIA",
   "plafondMensuel",
   // Réponses par lien : l'accès est donné par le jeton, puis par l'e-mail vérifié (tests dans liens.test.ts).
@@ -253,7 +275,7 @@ describe("accès interdit", () => {
   });
 
   it("chaque fonction serveur exportée a son test d'accès", () => {
-    const exported = [...Object.entries(famille), ...Object.entries(auth), ...Object.entries(planning), ...Object.entries(liens), ...Object.entries(enfants), ...Object.entries(argent), ...Object.entries(releve), ...Object.entries(abonnement), ...Object.entries(position), ...Object.entries(assistant)]
+    const exported = [...Object.entries(famille), ...Object.entries(auth), ...Object.entries(planning), ...Object.entries(liens), ...Object.entries(enfants), ...Object.entries(argent), ...Object.entries(releve), ...Object.entries(abonnement), ...Object.entries(position), ...Object.entries(assistant), ...Object.entries(documents)]
       .filter(([, v]) => typeof v === "function")
       .map(([k]) => k);
     const missing = exported.filter((k) => !(k in GUARDED) && !SELF_ONLY.has(k) && !PUBLIC.has(k));

@@ -63,6 +63,11 @@ model Session {
   lastSeenAt DateTime  @default(now())
   expiresAt  DateTime
   revokedAt  DateTime?
+  /// Documents : dernière vérification ou activité (nouvelle vérification après 15 minutes d'inactivité).
+  docsVerifieLe  DateTime?
+  docsCodeHash   String?
+  docsCodeExpire DateTime?
+  docsEchecs     Int       @default(0)
 
   @@index([userId])
 }
@@ -70,6 +75,8 @@ model Session {
 /// Groupe de coparents : deux parents et leurs enfants communs.
 model CoparentGroup {
   id            String   @id @default(cuid())
+  /// Quota des documents de la famille, en Mo (réglable).
+  quotaDocumentsMo Int   @default(200)
   /// Pays, fuseau et devise du groupe : décision des deux parents.
   countryCode   String
   timeZone      String
@@ -580,4 +587,67 @@ model TicketSupport {
   createdAt DateTime @default(now())
 
   @@index([userId, createdAt])
+}
+
+enum VisibiliteDocument {
+  PRIVE
+  PARTAGE
+}
+
+/// Coffre de la famille. Le fichier est chiffré avec sa propre clé, elle-même chiffrée par la clé principale (hors base).
+model Document {
+  id             String             @id @default(cuid())
+  groupId        String
+  /// Membre (parent) qui a ajouté le document : il en est le propriétaire.
+  proprietaireId String
+  childId        String?
+  /// livret_famille, cni, passeport, mutuelle, autre
+  type           String
+  titre          String
+  /// Date simple (AAAA-MM-JJ), saisie à la main.
+  expireLe       String?
+  visibilite     VisibiliteDocument @default(PRIVE)
+  cleStockage    String?
+  cleChiffree    String?
+  taille         Int
+  pages          Int
+  rappel3mLe     DateTime?
+  rappel1mLe     DateTime?
+  supprimeLe     DateTime?
+  effaceLe       DateTime?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  @@index([groupId])
+}
+
+/// Journal de chaque document : ajout seul.
+model DocumentEvenement {
+  id         String   @id @default(cuid())
+  documentId String
+  memberId   String?
+  action     String
+  detail     Json?
+  createdAt  DateTime @default(now())
+
+  @@index([documentId, createdAt])
+}
+
+/// Partage hors famille : lien limité dans le temps et en ouvertures, avec un code envoyé séparément.
+model LienDocument {
+  id            String    @id @default(cuid())
+  documentId    String
+  creeParId     String
+  tokenHash     String    @unique
+  codeHash      String
+  destinataire  String
+  but           String
+  expireLe      DateTime
+  ouverturesMax Int
+  ouvertures    Int       @default(0)
+  echecs        Int       @default(0)
+  annuleLe      DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@index([documentId])
 }

@@ -17,10 +17,10 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   devIndicators: false,
   // Photo de ticket : 10 Mo au plus (vérifié côté serveur).
-  experimental: { serverActions: { bodySizeLimit: "11mb" } },
+  experimental: { serverActions: { bodySizeLimit: "41mb" } },
   // Polices du relevé PDF, lues sur le disque par pdfkit.
-  serverExternalPackages: ["pdfkit", "sharp"],
-  outputFileTracingIncludes: { "/releve": ["./assets/pdf/**"] },
+  serverExternalPackages: ["pdfkit", "sharp", "heic-decode"],
+  outputFileTracingIncludes: { "/releve": ["./assets/pdf/**"], "/documents/*": ["./assets/pdf/**"], "/d/*": ["./assets/pdf/**"] },
   turbopack: {
     rules: {
       "*.css": {
