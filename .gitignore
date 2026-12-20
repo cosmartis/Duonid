@@ -45,3 +45,4 @@ next-env.d.ts
 
 # prisma (client généré)
 /src/generated/
+wordpress/dist/

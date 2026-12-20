@@ -1,0 +1,15 @@
+.duonid-consent{position:fixed;inset:auto 0 0 0;z-index:9999;padding:12px;display:flex;justify-content:center;pointer-events:none}
+.duonid-consent[hidden]{display:none}
+.duonid-consent__boite{pointer-events:auto;max-width:560px;width:100%;background:var(--wp--preset--color--fond,#fff);color:var(--wp--preset--color--texte,#1b181c);border:1px solid var(--wp--preset--color--filet,#e3dfe3);border-radius:20px;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.18);font-size:15px;line-height:1.45;display:grid;gap:12px}
+.duonid-consent__titre{font-weight:700;font-size:17px;margin:0}
+.duonid-consent p{margin:0}
+.duonid-consent a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.duonid-consent__choix{display:grid;gap:10px}
+.duonid-consent__choix[hidden]{display:none}
+.duonid-consent__choix label{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:14px;background:var(--wp--preset--color--surface,#f6f4f5);cursor:pointer}
+.duonid-consent__choix input{width:22px;height:22px;margin:2px 0 0;flex:none}
+.duonid-consent__boutons{display:flex;flex-wrap:wrap;gap:8px}
+.duonid-consent__boutons button{flex:1 1 30%;min-height:44px;padding:10px 14px;border-radius:14px;font:inherit;font-weight:600;cursor:pointer;border:1.5px solid currentColor;background:transparent;color:inherit}
+.duonid-consent__boutons button[hidden]{display:none}
+.duonid-consent__boutons [data-consent=accepter],.duonid-consent__boutons [data-consent=refuser]{background:var(--wp--preset--color--texte,#1b181c);color:var(--wp--preset--color--fond,#fff);border-color:transparent}
+.duonid-consent__boutons button:focus-visible{outline:3px solid #3a6fd8;outline-offset:2px}
