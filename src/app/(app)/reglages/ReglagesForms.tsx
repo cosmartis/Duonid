@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { ActionForm, Submit } from "@/components/ActionForm";
 import { setLocaleAction, setResidenceAction } from "@/server/actions/famille";
+import { setCouleursAction } from "@/server/actions/planning";
+import { PALETTE } from "@/lib/planning/couleurs";
 
 type Country = { code: string; name: string; zones: string[] };
 type Loc = { code: string; name: string; review: boolean };
@@ -61,6 +63,40 @@ export function ResidenceForm({ countries, country, zone }: { countries: Country
         <input type="hidden" name="timeZone" value={zones[0] ?? ""} />
       )}
       <Submit variant="alt">{t("enregistrer")}</Submit>
+    </ActionForm>
+  );
+}
+
+/** Couleurs du planning : deux couleurs différentes, pour mon affichage seulement. */
+export function CouleursForm({ moi, autre }: { moi: number; autre: number }) {
+  const t = useTranslations("couleurs");
+  const tr = useTranslations("reglages");
+  const te = useTranslations("erreurs");
+  const [m, setM] = useState(moi);
+  const [a, setA] = useState(autre);
+  const choix = (name: string, value: number, set: (n: number) => void, label: string) => (
+    <fieldset className="palette">
+      <legend>{label}</legend>
+      {PALETTE.map((c, i) => (
+        <label key={c.cle} className="pastille" style={{ ["--c" as string]: `light-dark(${c.clair}, ${c.sombre})` }}>
+          <input type="radio" name={name} value={i} checked={value === i} onChange={() => set(i)} />
+          <span>{t(`noms.${c.cle}`)}</span>
+        </label>
+      ))}
+    </fieldset>
+  );
+  return (
+    <ActionForm action={setCouleursAction} successKey="reglages.enregistre">
+      <h3>{t("titre")}</h3>
+      <p className="soft">{t("info")}</p>
+      {choix("moi", m, setM, t("moi"))}
+      {choix("autre", a, setA, t("autre"))}
+      {m === a ? (
+        <p className="err" role="alert">
+          {te("couleursIdentiques")}
+        </p>
+      ) : null}
+      <Submit variant="alt">{tr("enregistrer")}</Submit>
     </ActionForm>
   );
 }

@@ -4,7 +4,8 @@ import { listSessions } from "@/server/auth";
 import { countryOptions, localeOptions } from "@/server/options";
 import { logoutAction, revokeOthersAction, revokeSessionAction } from "@/server/actions/auth";
 import { OneClick } from "../famille/EditSheet";
-import { LocaleForm, ResidenceForm } from "./ReglagesForms";
+import { CouleursForm, LocaleForm, ResidenceForm } from "./ReglagesForms";
+import { getMesCouleurs } from "@/server/planning";
 
 export default async function ReglagesPage() {
   const user = await requireUser();
@@ -12,6 +13,7 @@ export default async function ReglagesPage() {
   const t = await getTranslations("reglages");
   const format = await getFormatter();
   const sessions = await listSessions(user);
+  const couleurs = await getMesCouleurs(user);
   return (
     <div className="pad fam">
       <h2>{t("titre")}</h2>
@@ -20,6 +22,9 @@ export default async function ReglagesPage() {
       </section>
       <section>
         <ResidenceForm countries={countryOptions(locale)} country={user.countryCode} zone={user.timeZone} />
+      </section>
+      <section>
+        <CouleursForm moi={couleurs.moi} autre={couleurs.autre} />
       </section>
       <section>
         <h3>{t("sessions")}</h3>
