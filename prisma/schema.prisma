@@ -328,6 +328,8 @@ model Envoi {
   echecs         Int              @default(0)
   echecDefinitif DateTime?
   annuleLe       DateTime?
+  /// Canal réellement utilisé : « push » si l'appli installée l'a reçu, sinon « email ».
+  canal          String?
   createdAt      DateTime         @default(now())
 
   @@index([prevuPour])
@@ -809,4 +811,30 @@ model PaiementParent {
   createdAt       DateTime             @default(now())
 
   @@index([groupId])
+}
+
+/// Abonnement aux notifications push d'un appareil (appli installée). Supprimé dès que le service le refuse.
+model PushAbonnement {
+  id        String    @id @default(cuid())
+  userId    String
+  endpoint  String    @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime  @default(now())
+  dernierLe DateTime?
+
+  @@index([userId])
+}
+
+/// Lien privé d'abonnement d'agenda (Google, Apple), propre à un parent et un groupe. Jeton haché, révocable.
+model AgendaLien {
+  id        String    @id @default(cuid())
+  memberId  String
+  groupId   String
+  tokenHash String    @unique
+  createdAt DateTime  @default(now())
+  revoqueLe DateTime?
+  dernierLe DateTime?
+
+  @@index([memberId])
 }

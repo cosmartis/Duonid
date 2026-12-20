@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { requireUser } from "@/server/session";
 import { getFamilyView } from "@/server/famille";
 import { getMesCouleurs, getPlanning, listDemandes, listVacances } from "@/server/planning";
@@ -12,6 +12,8 @@ import { Demandes } from "@/components/planning/Demandes";
 import { FormEchange, FormPeriode, FormRythme, type ContexteFormulaires } from "@/components/planning/Formulaires";
 import { VacancesForms } from "@/components/planning/VacancesForms";
 import { couleurCss } from "@/components/planning/couleur";
+import { Agenda } from "@/components/planning/Agenda";
+import { etatLienAgenda } from "@/server/agenda";
 
 function moisValide(m: string | undefined): string | null {
   return m && /^\d{4}-(0[1-9]|1[0-2])$/.test(m) ? `${m}-01` : null;
@@ -42,7 +44,7 @@ export default async function PlanningPage({ searchParams }: PageProps<"/plannin
 
   const autre = plan.parents.find((p) => p.id !== plan.monId);
   const autreNom = estParent ? (g.otherParent?.displayName ?? "") : "";
-  const [demandes, suivi, vacances, avenir, rythme] = await Promise.all([
+  const [demandes, suivi, vacances, avenir, rythme, agenda] = await Promise.all([
     estParent ? listDemandes(user, g.id) : null,
     estParent ? suiviDemandes(user, g.id) : {},
     listVacances(user, g.id),
@@ -52,6 +54,7 @@ export default async function PlanningPage({ searchParams }: PageProps<"/plannin
       orderBy: { debut: "desc" },
       select: { rythmeType: true, relaisHeure: true, relaisLieu: true, debut: true },
     }),
+    estParent ? etatLienAgenda(user, g.id) : null,
   ]);
 
   const ctx: ContexteFormulaires | null =
@@ -73,6 +76,9 @@ export default async function PlanningPage({ searchParams }: PageProps<"/plannin
         }
       : null;
   const regions = getPays(g.countryCode)?.vacances?.regions ?? [];
+  const ta = await getTranslations("agenda");
+  const format = await getFormatter();
+  const fmtInstant = (d: Date) => format.dateTime(d, { dateStyle: "medium", timeStyle: "short", timeZone: user.timeZone ?? g.timeZone });
   const fmt = (d: string) => formatCivil(d, locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   const lien = (m: string) => `/planning?${new URLSearchParams({ g: g.id, m }).toString()}`;
 
@@ -165,6 +171,18 @@ export default async function PlanningPage({ searchParams }: PageProps<"/plannin
         ))}
         {estParent ? <VacancesForms groupId={g.id} regions={regions} region={vacances.region} /> : null}
       </section>
+
+      {estParent ? (
+        <Agenda
+          groupId={g.id}
+          actif={!!agenda}
+          etat={
+            agenda
+              ? `${ta("actifDepuis", { date: fmtInstant(agenda.creeLe) })} ${agenda.dernierLe ? ta("luLe", { date: fmtInstant(agenda.dernierLe) }) : ta("jamaisLu")}`
+              : null
+          }
+        />
+      ) : null}
     </div>
   );
 }

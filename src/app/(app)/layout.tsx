@@ -5,6 +5,7 @@ import { requireUser } from "@/server/session";
 import { getFamilyView } from "@/server/famille";
 import { Tabs } from "@/components/Tabs";
 import { Logo } from "@/components/Brand";
+import { ServiceWorker } from "@/components/pwa/Pwa";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const user = await requireUser();
@@ -24,6 +25,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           {t("reglages")}
         </Link>
       </header>
+      <ServiceWorker />
       <main>{children}</main>
       <Tabs />
     </div>

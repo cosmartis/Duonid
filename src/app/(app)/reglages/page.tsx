@@ -9,6 +9,9 @@ import { getMesCouleurs } from "@/server/planning";
 import Link from "next/link";
 import { fonctionActive } from "@/lib/pays";
 import { estAdmin } from "@/server/affiliation";
+import { Installation } from "@/components/pwa/Pwa";
+import { clePubliquePush, nombreAppareilsPush } from "@/server/push";
+import { env } from "@/server/env";
 
 export default async function ReglagesPage() {
   const user = await requireUser();
@@ -17,6 +20,7 @@ export default async function ReglagesPage() {
   const format = await getFormatter();
   const sessions = await listSessions(user);
   const couleurs = await getMesCouleurs(user);
+  const appareils = await nombreAppareilsPush(user);
   return (
     <div className="pad fam">
       <h2>{t("titre")}</h2>
@@ -28,6 +32,9 @@ export default async function ReglagesPage() {
       </section>
       <section>
         <CouleursForm moi={couleurs.moi} autre={couleurs.autre} />
+      </section>
+      <section>
+        <Installation clePush={clePubliquePush()} appName={env.appName} appareils={appareils} />
       </section>
       <section>
         <h3>{t("sessions")}</h3>

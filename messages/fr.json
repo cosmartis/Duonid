@@ -823,5 +823,48 @@
     "facticeTitre": "Paiement de test",
     "facticeTexte": "Version de test : aucun argent ne bouge. Confirme pour simuler le paiement de {montant}.",
     "facticeConfirmer": "Simuler le paiement"
+  },
+  "agenda": {
+    "nom": "{app} · {enfants}",
+    "chez": "Chez {nom}",
+    "titre": "Agenda du téléphone",
+    "info": "Ajoute le planning à Google Agenda ou au calendrier Apple. Il se met à jour tout seul, plusieurs fois par jour.",
+    "creer": "Créer mon lien d’agenda",
+    "nouveau": "Créer un nouveau lien",
+    "actifDepuis": "Lien actif depuis le {date}.",
+    "jamaisLu": "Ton agenda ne l’a pas encore ouvert.",
+    "luLe": "Dernière mise à jour par ton agenda : {date}.",
+    "google": "Ajouter à Google Agenda",
+    "apple": "Ajouter au calendrier Apple",
+    "copier": "Lien à copier dans un autre agenda",
+    "unique": "Ce lien ne s’affiche qu’une fois. Toute personne qui l’a voit le planning : ne le partage pas. En cas de doute, coupe-le.",
+    "couper": "Couper le lien",
+    "coupe": "Lien coupé. Ton agenda ne se met plus à jour."
+  },
+  "installation": {
+    "titre": "L’appli sur ton téléphone",
+    "installee": "L’appli est installée sur cet appareil.",
+    "installer": "Installer l’appli",
+    "installerInfo": "Elle s’ouvre en plein écran, comme une appli, et reste lisible sans connexion.",
+    "iphoneTitre": "Sur iPhone ou iPad",
+    "iphonePourquoi": "Sur iPhone, les notifications ne marchent qu’une fois l’appli ajoutée à l’écran d’accueil.",
+    "iphone": {
+      "c1": "Ouvre cette page dans Safari et touche le bouton Partager.",
+      "c2": "Choisis « Sur l’écran d’accueil », puis « Ajouter ».",
+      "c3": "Ouvre {app} depuis la nouvelle icône et reviens ici pour activer les notifications."
+    },
+    "notifsTitre": "Notifications",
+    "notifsInfo": "Les demandes arrivent ici plutôt que par e-mail. Sans notification, l’e-mail prend le relais.",
+    "activer": "Activer les notifications",
+    "actives": "Notifications actives sur cet appareil.",
+    "desactiver": "Les couper sur cet appareil",
+    "refusees": "Les notifications sont bloquées pour ce site. Tu peux les autoriser dans les réglages du navigateur.",
+    "indisponibles": "Ce navigateur ne permet pas les notifications.",
+    "autresAppareils": "{n, plural, =0 {Aucun appareil ne reçoit les notifications.} one {# appareil reçoit les notifications.} other {# appareils reçoivent les notifications.}}",
+    "horsLigne": "Hors connexion : tu vois la dernière version enregistrée. Les changements attendront le retour du réseau.",
+    "horsLigneTitre": "Pas de connexion",
+    "horsLignePage": "Cette page n’est pas encore enregistrée sur cet appareil. Le planning, les enfants, l’argent et l’aide restent lisibles une fois ouverts avec du réseau.",
+    "reessayer": "Réessayer",
+    "erreur": "Ça n’a pas marché. Réessaie dans un instant."
   }
 }

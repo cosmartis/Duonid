@@ -36,6 +36,8 @@ export type JournalType =
   | "depense.occurrence"
   | "remboursement.note"
   | "remboursement.paye"
+  | "agenda.lien"
+  | "agenda.coupe"
   | "remboursement.confirme"
   | "remboursement.conteste"
   | "abonnement.partage_propose"

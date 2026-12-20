@@ -823,5 +823,48 @@
     "facticeTitre": "Test payment",
     "facticeTexte": "Test version: no money moves. Confirm to simulate the payment of {montant}.",
     "facticeConfirmer": "Simulate payment"
+  },
+  "agenda": {
+    "nom": "{app} · {enfants}",
+    "chez": "With {nom}",
+    "titre": "Phone calendar",
+    "info": "Add the schedule to Google Calendar or Apple Calendar. It updates by itself, several times a day.",
+    "creer": "Create my calendar link",
+    "nouveau": "Create a new link",
+    "actifDepuis": "Link active since {date}.",
+    "jamaisLu": "Your calendar hasn’t opened it yet.",
+    "luLe": "Last updated by your calendar: {date}.",
+    "google": "Add to Google Calendar",
+    "apple": "Add to Apple Calendar",
+    "copier": "Link to paste into another calendar",
+    "unique": "This link is shown only once. Anyone who has it can see the schedule: don’t share it. If in doubt, cut it.",
+    "couper": "Cut the link",
+    "coupe": "Link cut. Your calendar no longer updates."
+  },
+  "installation": {
+    "titre": "The app on your phone",
+    "installee": "The app is installed on this device.",
+    "installer": "Install the app",
+    "installerInfo": "It opens full screen, like an app, and stays readable offline.",
+    "iphoneTitre": "On iPhone or iPad",
+    "iphonePourquoi": "On iPhone, notifications only work once the app is added to the Home Screen.",
+    "iphone": {
+      "c1": "Open this page in Safari and tap the Share button.",
+      "c2": "Choose “Add to Home Screen”, then “Add”.",
+      "c3": "Open {app} from the new icon and come back here to turn on notifications."
+    },
+    "notifsTitre": "Notifications",
+    "notifsInfo": "Requests arrive here instead of by email. Without notifications, email takes over.",
+    "activer": "Turn on notifications",
+    "actives": "Notifications are on for this device.",
+    "desactiver": "Turn them off on this device",
+    "refusees": "Notifications are blocked for this site. You can allow them in your browser settings.",
+    "indisponibles": "This browser doesn’t support notifications.",
+    "autresAppareils": "{n, plural, =0 {No device receives notifications.} one {# device receives notifications.} other {# devices receive notifications.}}",
+    "horsLigne": "Offline: you’re seeing the last saved version. Changes will wait until you’re back online.",
+    "horsLigneTitre": "No connection",
+    "horsLignePage": "This page isn’t saved on this device yet. The schedule, children, money and help pages stay readable once opened with a connection.",
+    "reessayer": "Try again",
+    "erreur": "That didn’t work. Try again in a moment."
   }
 }
