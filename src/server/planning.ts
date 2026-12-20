@@ -7,19 +7,13 @@ import { appendJournal } from "./journal";
 import { NotFoundError, UnauthenticatedError, ValidationError } from "./errors";
 import type { SessionUser } from "./auth";
 import { addDays, civilDateInZone, countNights, parseCivil, toEpochDay, type CivilDate } from "@/lib/dates";
-import { cycleDuRythme, rupturesDeParite, TYPES_RYTHME, type Cote, type TypeRythme } from "@/lib/planning/rythmes";
-import {
-  chevauche,
-  relaisMilieu,
-  resoudrePlage,
-  type EchangeAccepte,
-  type PeriodeAcceptee,
-  type RythmeAccepte,
-} from "@/lib/planning/resolution";
+import { cycleDuRythme, rupturesDeParite, TYPES_RYTHME } from "@/lib/planning/rythmes";
+import { chevauche, relaisMilieu, resoudrePlage } from "@/lib/planning/resolution";
 import { couleursValides } from "@/lib/planning/couleurs";
 import { periodesDepuisIcal } from "@/lib/planning/vacances";
 import { annulerEnvois, planifierEnvoisDemande, planifierRelance } from "@/worker/envois";
 import { repondreCommeMembre } from "./demandes-interne";
+import { donneesAcceptees, parentsDuGroupe } from "./planning-donnees";
 
 /* ------------------------------------------------------------------ */
 /* Outils                                                              */
@@ -45,15 +39,6 @@ async function aujourdhui(groupId: string): Promise<CivilDate> {
   return civilDateInZone(new Date(), g.timeZone);
 }
 
-async function parentsDuGroupe(groupId: string) {
-  const parents = await db.groupMember.findMany({
-    where: { groupId, role: "PARENT", removedAt: null },
-    include: { user: { select: { displayName: true } } },
-    orderBy: { createdAt: "asc" },
-  });
-  return parents.map((p) => ({ id: p.id, nom: p.user?.displayName ?? p.invitedName ?? "", userId: p.userId }));
-}
-
 function verifierFutur(nuit: CivilDate, today: CivilDate) {
   if (toEpochDay(nuit) < toEpochDay(today)) throw new ValidationError("erreurs.datePassee");
 }
@@ -62,46 +47,6 @@ function verifierFutur(nuit: CivilDate, today: CivilDate) {
 /* Lecture                                                             */
 /* ------------------------------------------------------------------ */
 
-async function donneesAcceptees(groupId: string) {
-  const acceptees = await db.planningDemande.findMany({
-    where: { groupId, statut: "ACCEPTEE" },
-    orderBy: { reponduLe: "asc" },
-  });
-  const parents = await parentsDuGroupe(groupId);
-  const rythmes: RythmeAccepte[] = [];
-  const periodes: PeriodeAcceptee[] = [];
-  const echanges: EchangeAccepte[] = [];
-  for (const d of acceptees) {
-    if (d.type === "RYTHME" && d.debut && d.rythmeType && d.parentAId) {
-      const b = parents.find((p) => p.id !== d.parentAId);
-      if (!b) continue;
-      rythmes.push({
-        id: d.id,
-        type: d.rythmeType as TypeRythme,
-        debut: d.debut,
-        impairesPourA: d.impairesPourA ?? undefined,
-        jours: d.jours.length ? (d.jours as Cote[]) : undefined,
-        parentA: d.parentAId,
-        parentB: b.id,
-      });
-    } else if (d.type === "PERIODE" && d.premiereNuit && d.derniereNuit && d.parentId && d.mode) {
-      const autre = parents.find((p) => p.id !== d.parentId);
-      if (!autre) continue;
-      periodes.push({
-        id: d.id,
-        premiereNuit: d.premiereNuit,
-        derniereNuit: d.derniereNuit,
-        mode: d.mode as "entiere" | "moitie",
-        parent: d.parentId,
-        autre: autre.id,
-        relais: d.relais,
-      });
-    } else if (d.type === "ECHANGE" && d.nuit && d.parentId) {
-      echanges.push({ id: d.id, nuit: d.nuit, parent: d.parentId });
-    }
-  }
-  return { rythmes, periodes, echanges, parents };
-}
 
 export interface JourPlanning {
   nuit: CivilDate;

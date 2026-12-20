@@ -65,7 +65,6 @@
     "voirPlanning": "Voir le planning"
   },
   "bientot": {
-    "enfants": "Ici : activités, devoirs, infos utiles et carnet de relais. Bientôt disponible.",
     "argent": "Ici : dépenses, solde et relevés. Bientôt disponible."
   },
   "aide": {
@@ -178,7 +177,9 @@
     "emailAutre": "Indique l’adresse déjà confirmée.",
     "lienInvalide": "Ce lien n’est plus valable.",
     "emailVerrouille": "L’autre parent a confirmé son e-mail : lui seul peut le changer.",
-    "tropDEnvois": "Trop d’envois aujourd’hui. Réessaie demain ou partage le lien toi-même."
+    "tropDEnvois": "Trop d’envois aujourd’hui. Réessaie demain ou partage le lien toi-même.",
+    "carnetVide": "Ajoute au moins une affaire ou une nouvelle.",
+    "dejaDemande": "Ta demande de nouvelles est déjà partie."
   },
   "email": {
     "codeSujet": "Ton code {app} : {code}",
@@ -188,7 +189,10 @@
     "rappelSujet": "Rappel : {auteur} attend ta réponse",
     "rappelCorps": "Bonjour,\n\n{auteur} attend toujours ta réponse :\n{quoi}\n\nRéponds en un geste : {url}\n\nTu ne veux plus recevoir d’e-mails de {app} ? {stop}",
     "codeLienSujet": "Ton code {app} : {code}",
-    "codeLienCorps": "Ton code pour confirmer ton e-mail : {code}\n\nIl est valable 10 minutes. Si tu n’as rien demandé, ignore ce message."
+    "codeLienCorps": "Ton code pour confirmer ton e-mail : {code}\n\nIl est valable 10 minutes. Si tu n’as rien demandé, ignore ce message.",
+    "infoSujet": "{auteur} t’envoie un message sur {app}",
+    "infoCorps": "Bonjour,\n\n{texte}\n\nOuvre {app} : {url}\n\nTu ne veux plus recevoir d’e-mails de {app} ? {stop}",
+    "infoBouton": "Ouvrir {app}"
   },
   "planning": {
     "titre": "Planning",
@@ -355,5 +359,75 @@
     "bouton": "Arrêter tous les e-mails",
     "fait": "C’est fait. Plus aucun e-mail ne partira vers cette adresse.",
     "invalide": "Ce lien n’est pas valable."
+  },
+  "infos": {
+    "activite": "{auteur} a ajouté au programme : {titre}, {enfants}, {hebdo, select, oui {chaque {jour}} other {{date}}}{heure, select, vide {} other { à {heure}}}{lieu, select, vide {} other {, {lieu}}}.",
+    "tous": "tous les enfants",
+    "devoir": "Devoir pour {enfant}, {date} : {texte}.",
+    "carnet": "Carnet de relais envoyé par {auteur}.",
+    "carnetDevoirs": "Devoirs restants : {liste}.",
+    "carnetSac": "Dans le sac : {liste}.",
+    "carnetNouvelles": "Nouvelles : {texte}",
+    "arrives": "{auteur} confirme que tout le monde est bien arrivé ({enfants}).",
+    "nouvelles": "{auteur} demande des nouvelles : tout va bien pour {enfants} ?"
+  },
+  "enfants": {
+    "titre": "Enfants",
+    "gererFamille": "Gérer ma famille",
+    "avecToi": "Avec toi ce soir",
+    "chezAutre": "Chez {nom} ce soir",
+    "sansRythme": "Pas encore de rythme de garde.",
+    "rassure": "Rassure {nom} en un geste.",
+    "bienArrives": "Prévenir : bien arrivés",
+    "demanderNouvelles": "Demander des nouvelles",
+    "envoye": "Envoyé.",
+    "programme": "Le programme",
+    "aucuneActivite": "Rien de prévu. Ajoute une première activité.",
+    "ajouterActivite": "Ajouter une activité ou une sortie",
+    "type": "Type",
+    "uneFois": "Une seule fois",
+    "chaqueSemaine": "Chaque semaine",
+    "pour": "Pour",
+    "tous": "Tous",
+    "quoi": "Quoi ?",
+    "date": "Date",
+    "aPartirDu": "À partir du",
+    "heure": "Heure",
+    "lieu": "Lieu",
+    "affaires": "À mettre dans le sac",
+    "enregistrerActivite": "Enregistrer et prévenir {nom}",
+    "retirer": "Retirer",
+    "retirerAria": "Retirer {titre}",
+    "accompagne": "{moi, select, oui {C’est toi qui accompagnes} non {{nom} accompagne} other {Pas encore de rythme}}",
+    "chaqueSemaineLigne": "Chaque semaine",
+    "sac": "Sac : {affaires}",
+    "devoirs": "Devoirs",
+    "aucunDevoir": "Aucun devoir noté.",
+    "ajouterDevoir": "Ajouter un devoir",
+    "enfant": "Enfant",
+    "pourQuand": "Pour quand ?",
+    "noterDevoir": "Noter et prévenir {nom}",
+    "pourLe": "{enfant}, pour {date}",
+    "infos": "Infos utiles",
+    "infosAide": "Visibles et modifiables par vous deux.",
+    "infosDe": "Pour {nom}",
+    "cles": {
+      "ecole": "École",
+      "allergies": "Allergies",
+      "medecin": "Médecin",
+      "vetements": "Vêtements et pointure",
+      "autre": "Autre"
+    },
+    "carnet": "Carnet de relais",
+    "carnetAide": "Les devoirs pas encore faits sont ajoutés tout seuls.",
+    "sacPreparer": "Sac à préparer (une affaire par ligne)",
+    "nouvelles": "Nouvelles",
+    "envoyerCarnet": "Envoyer le carnet à {nom}",
+    "messages": "Vos derniers messages",
+    "aucunMessage": "Aucun message pour l’instant.",
+    "parMoi": "Par toi",
+    "par": "Par {nom}",
+    "lu": "Lu",
+    "repondreArrives": "Oui, bien arrivés"
   }
 }

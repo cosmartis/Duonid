@@ -10,7 +10,7 @@ import type frMessages from "../../../messages/fr.json";
 
 type Msgs = typeof frMessages;
 
-export function traducteur<N extends "lien" | "email" | "partage" | "arret" | "planning">(locale: string, namespace: N) {
+export function traducteur<N extends "lien" | "email" | "partage" | "arret" | "planning" | "infos">(locale: string, namespace: N) {
   return createTranslator({ locale, messages: getMessages(locale) as Msgs, namespace });
 }
 
@@ -90,5 +90,66 @@ export function emailCodeLien(v: { locale: string; to: string; code: string; app
     kind: "code_lien",
     subject: t("codeLienSujet", { code: v.code, app: v.app }),
     text: t("codeLienCorps", { code: v.code, app: v.app }),
+  };
+}
+
+/** Texte d'un message d'information, dans la langue du lecteur. Les textes libres restent tels qu'écrits. */
+export function texteMessage(locale: string, type: string, p: Record<string, unknown>, auteur: string): string {
+  const t = traducteur(locale, "infos");
+  const liste = (x: unknown) => new Intl.ListFormat(locale, { type: "conjunction" }).format((x as string[]) ?? []);
+  const date = (x: unknown) => (typeof x === "string" ? formatCivil(x, locale, { weekday: "long", day: "numeric", month: "long" }) : "");
+  const jour = (x: unknown) => (typeof x === "string" ? formatCivil(x, locale, { weekday: "long" }) : "");
+  switch (type) {
+    case "activite":
+      return t("activite", {
+        auteur,
+        titre: String(p.titre ?? ""),
+        enfants: (p.enfant as string | null) ?? t("tous"),
+        hebdo: p.hebdo ? "oui" : "non",
+        jour: jour(p.date),
+        date: date(p.date),
+        heure: (p.heure as string | null) ?? "vide",
+        lieu: (p.lieu as string | null) ?? "vide",
+      });
+    case "devoir":
+      return t("devoir", { auteur, enfant: String(p.enfant ?? ""), date: date(p.pourLe), texte: String(p.texte ?? "") });
+    case "carnet": {
+      const parts = [t("carnet", { auteur })];
+      const devoirs = (p.devoirs as string[]) ?? [];
+      const sac = (p.sac as string[]) ?? [];
+      if (devoirs.length) parts.push(t("carnetDevoirs", { liste: devoirs.join(" ; ") }));
+      if (sac.length) parts.push(t("carnetSac", { liste: liste(sac) }));
+      if (p.nouvelles) parts.push(t("carnetNouvelles", { texte: String(p.nouvelles) }));
+      return parts.join(" ");
+    }
+    case "arrives":
+      return t("arrives", { auteur, enfants: liste(p.enfants) });
+    case "nouvelles":
+      return t("nouvelles", { auteur, enfants: liste(p.enfants) });
+    default:
+      return "";
+  }
+}
+
+export function emailMessage(v: {
+  locale: string;
+  to: string;
+  auteur: string;
+  texte: string;
+  url: string;
+  stop: string;
+  app: string;
+  idempotencyKey: string;
+}): EmailMessage {
+  const t = traducteur(v.locale, "email");
+  const valeurs = { auteur: v.auteur, texte: v.texte, url: v.url, stop: v.stop, app: v.app };
+  const text = t("infoCorps", valeurs);
+  return {
+    to: v.to,
+    kind: "message_info",
+    subject: t("infoSujet", valeurs),
+    text,
+    html: html(text, v.url, t("infoBouton", valeurs)),
+    idempotencyKey: v.idempotencyKey,
   };
 }

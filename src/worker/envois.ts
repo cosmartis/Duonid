@@ -8,7 +8,7 @@ import { hashSecret, randomToken } from "../lib/secret";
 import { civilDateInZone } from "../lib/dates";
 import { prochainCreneau, rappelLendemain } from "../lib/dates/heures";
 import type { EmailSender } from "../lib/email";
-import { decrireDemande, emailDemande } from "../lib/email/modeles";
+import { decrireDemande, emailDemande, emailMessage, texteMessage } from "../lib/email/modeles";
 import { FALLBACK_LOCALE } from "../i18n/locales";
 
 type Db = PrismaClient | Prisma.TransactionClient;
@@ -89,6 +89,27 @@ export async function planifierRelance(db: Db, demandeId: string, destinataireId
   return true;
 }
 
+/** E-mail d'information (carnet, nouvelles, programme), si l'adresse est connue et n'a pas tout arrêté. */
+export async function planifierEnvoiMessage(db: Db, messageId: string, destinataireId: string, urgent = false, now = new Date()): Promise<boolean> {
+  const m = await db.message.findUniqueOrThrow({ where: { id: messageId } });
+  const dest = await infosDestinataire(db, destinataireId);
+  if (!dest.email) return false;
+  if (await db.arretEmail.findUnique({ where: { emailHash: hashEmailArret(dest.email) } })) return false;
+  const recents = await db.envoi.count({ where: { groupId: m.groupId, createdAt: { gte: new Date(now.getTime() - 24 * 3600 * 1000) } } });
+  if (recents >= MAX_ENVOIS_GROUPE_24H) return false;
+  await db.envoi.create({
+    data: {
+      groupId: m.groupId,
+      messageId,
+      memberId: destinataireId,
+      email: dest.email,
+      type: "info",
+      prevuPour: prochainCreneau(now, dest.timeZone, urgent),
+    },
+  });
+  return true;
+}
+
 /** Annule les envois en attente d'une demande (réponse, annulation). */
 export async function annulerEnvois(db: Db, demandeId: string): Promise<void> {
   await db.envoi.updateMany({ where: { demandeId, envoyeLe: null, annuleLe: null }, data: { annuleLe: new Date() } });
@@ -100,9 +121,17 @@ export interface ConfigEnvoi {
 }
 
 /** Traite les envois arrivés à échéance. Retourne le nombre d'e-mails partis. */
-export async function traiterEnvois(db: PrismaClient, sender: EmailSender, cfg: ConfigEnvoi, now = new Date()): Promise<number> {
+export async function traiterEnvois(
+  db: PrismaClient,
+  sender: EmailSender,
+  cfg: ConfigEnvoi,
+  now = new Date(),
+  /** Pour les tests : limiter à un groupe. */
+  groupId?: string,
+): Promise<number> {
   const dus = await db.envoi.findMany({
     where: {
+      ...(groupId ? { groupId } : {}),
       prevuPour: { lte: now },
       envoyeLe: null,
       annuleLe: null,
@@ -120,9 +149,37 @@ export async function traiterEnvois(db: PrismaClient, sender: EmailSender, cfg: 
     });
     if (reserve.count !== 1) continue;
 
-    const d = e.demandeId ? await db.planningDemande.findUnique({ where: { id: e.demandeId } }) : null;
     const dest = await infosDestinataire(db, e.memberId);
     const arrete = await db.arretEmail.findUnique({ where: { emailHash: hashEmailArret(e.email) } });
+    if (e.messageId) {
+      // Message d'information : pas de lien de réponse, seulement l'appli et le lien d'arrêt.
+      const m = await db.message.findUnique({ where: { id: e.messageId } });
+      if (!m || dest.member.removedAt || arrete || dest.email !== e.email) {
+        await db.envoi.update({ where: { id: e.id }, data: { annuleLe: now } });
+        continue;
+      }
+      const auteur = await infosDestinataire(db, m.auteurId);
+      try {
+        await sender.send(
+          emailMessage({
+            locale: dest.locale,
+            to: e.email,
+            auteur: auteur.nom,
+            texte: texteMessage(dest.locale, m.type, m.payload as Record<string, unknown>, auteur.nom),
+            url: `${cfg.appUrl}/`,
+            stop: `${cfg.appUrl}/arret/${jetonArret(e.id)}`,
+            app: cfg.appName,
+            idempotencyKey: e.id,
+          }),
+        );
+        await db.envoi.update({ where: { id: e.id }, data: { envoyeLe: new Date() } });
+        partis += 1;
+      } catch {
+        await echec(db, e, now);
+      }
+      continue;
+    }
+    const d = e.demandeId ? await db.planningDemande.findUnique({ where: { id: e.demandeId } }) : null;
     // L'adresse a changé, la demande est traitée, le parent est retiré ou a tout arrêté : on n'envoie rien.
     if (!d || d.statut !== "PROPOSEE" || dest.member.removedAt || arrete || dest.email !== e.email) {
       await db.envoi.update({ where: { id: e.id }, data: { annuleLe: now } });
@@ -157,20 +214,24 @@ export async function traiterEnvois(db: PrismaClient, sender: EmailSender, cfg: 
       await db.envoi.update({ where: { id: e.id }, data: { envoyeLe: new Date() } });
       partis += 1;
     } catch {
-      // Réessai avec attente croissante, puis échec affiché au demandeur.
-      const echecs = e.echecs + 1;
       await db.reponseLien.update({ where: { id: lien.id }, data: { revokedAt: now } });
-      await db.envoi.update({
-        where: { id: e.id },
-        data: {
-          echecs,
-          enCoursDepuis: null,
-          prevuPour: new Date(now.getTime() + 5 * 60 * 1000 * 2 ** e.echecs),
-          echecDefinitif: echecs >= MAX_ECHECS ? now : null,
-        },
-      });
-      console.error("envoi_echec", JSON.stringify({ type: e.type, echecs }));
+      await echec(db, e, now);
     }
   }
   return partis;
+}
+
+/** Réessai avec attente croissante, puis échec définitif affiché au demandeur. */
+async function echec(db: PrismaClient, e: { id: string; echecs: number; type: string }, now: Date) {
+  const echecs = e.echecs + 1;
+  await db.envoi.update({
+    where: { id: e.id },
+    data: {
+      echecs,
+      enCoursDepuis: null,
+      prevuPour: new Date(now.getTime() + 5 * 60 * 1000 * 2 ** e.echecs),
+      echecDefinitif: echecs >= MAX_ECHECS ? now : null,
+    },
+  });
+  console.error("envoi_echec", JSON.stringify({ type: e.type, echecs }));
 }

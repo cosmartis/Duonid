@@ -83,6 +83,10 @@ model CoparentGroup {
   journal   JournalEntry[]
   demandes  PlanningDemande[]
   vacances  Vacances[]
+  activites Activite[]
+  devoirs   Devoir[]
+  infos     InfoEnfant[]
+  messages  Message[]
 }
 
 enum MemberRole {
@@ -296,6 +300,9 @@ model Envoi {
   groupId        String
   demandeId      String?
   demande        PlanningDemande? @relation(fields: [demandeId], references: [id], onDelete: Cascade)
+  /// Message d'information (carnet, nouvelles, activité) : e-mail sans réponse attendue.
+  messageId      String?
+  message        Message?         @relation(fields: [messageId], references: [id], onDelete: Cascade)
   memberId       String
   /// « demande », « rappel » ou « relance »
   type           String
@@ -317,4 +324,72 @@ model Envoi {
 model ArretEmail {
   emailHash String   @id
   createdAt DateTime @default(now())
+}
+
+/// Activité ou sortie, ponctuelle ou hebdomadaire. L'accompagnateur se déduit du planning.
+model Activite {
+  id         String        @id @default(cuid())
+  groupId    String
+  group      CoparentGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  /// Vide = tous les enfants du groupe.
+  childId    String?
+  titre      String
+  /// Première date (ou date unique), date civile AAAA-MM-JJ.
+  date       String
+  hebdo      Boolean       @default(false)
+  heure      String?
+  lieu       String?
+  affaires   String?
+  creeParId  String
+  retireeLe  DateTime?
+  createdAt  DateTime      @default(now())
+
+  @@index([groupId])
+}
+
+/// Devoir à cocher, visible et modifiable par les deux parents.
+model Devoir {
+  id        String        @id @default(cuid())
+  groupId   String
+  group     CoparentGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  childId   String
+  texte     String
+  pourLe    String
+  faitLe    DateTime?
+  faitParId String?
+  creeParId String
+  createdAt DateTime      @default(now())
+
+  @@index([groupId])
+}
+
+/// Infos utiles d'un enfant (école, allergies, médecin, vêtements…), modifiables par les deux parents.
+model InfoEnfant {
+  id           String        @id @default(cuid())
+  groupId      String
+  group        CoparentGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  childId      String
+  cle          String
+  valeur       String
+  modifieParId String
+  updatedAt    DateTime      @updatedAt
+
+  @@unique([childId, cle])
+}
+
+/// Message d'un parent à l'autre (carnet de relais, nouvelles, programme). Texte rendu dans la langue du lecteur.
+model Message {
+  id        String        @id @default(cuid())
+  groupId   String
+  group     CoparentGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  auteurId  String
+  /// « carnet », « arrives », « nouvelles », « activite », « devoir »
+  type      String
+  payload   Json
+  luLe      DateTime?
+  reponduLe DateTime?
+  createdAt DateTime      @default(now())
+  envois    Envoi[]
+
+  @@index([groupId, createdAt])
 }

@@ -46,7 +46,11 @@ export function OneClick({
   label,
   ariaLabel,
   variant = "lk",
+  role,
+  checked,
 }: {
+  role?: "checkbox";
+  checked?: boolean;
   action: (s: ActionState, f: FormData) => Promise<ActionState>;
   fields: Record<string, string>;
   label: ReactNode;
@@ -58,7 +62,7 @@ export function OneClick({
       {Object.entries(fields).map(([k, v]) => (
         <input key={k} type="hidden" name={k} value={v} />
       ))}
-      <button type="submit" className={variant} aria-label={ariaLabel}>
+      <button type="submit" className={variant} aria-label={ariaLabel} role={role} aria-checked={role ? Boolean(checked) : undefined}>
         {label}
       </button>
     </ActionForm>

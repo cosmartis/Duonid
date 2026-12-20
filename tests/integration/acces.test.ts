@@ -9,6 +9,7 @@ import * as famille from "@/server/famille";
 import * as auth from "@/server/auth";
 import * as planning from "@/server/planning";
 import * as liens from "@/server/liens";
+import * as enfants from "@/server/enfants";
 import { addDays, civilDateInZone } from "@/lib/dates";
 import type { SessionUser } from "@/server/auth";
 import { makeFamily, signIn, uniqueEmail } from "../support/helpers";
@@ -23,6 +24,9 @@ let ctx: {
   procheMemberId: string;
   demandeId: string;
   dans10: string;
+  activiteId: string;
+  devoirId: string;
+  messageId: string;
 };
 
 beforeAll(async () => {
@@ -36,7 +40,14 @@ beforeAll(async () => {
   const dans10 = addDays(civilDateInZone(new Date(), "Europe/Paris"), 10);
   const parentA = view.groups[0].otherParent!.memberId;
   const { id: demandeId } = await planning.proposerRythme(parent, groupId, { type: "semaine", debut: dans10, parentAId: parentA });
+  const activiteId = await enfants.ajouterActivite(parent, groupId, { titre: "Judo", date: dans10, hebdo: true });
+  const devoirId = await enfants.ajouterDevoir(parent, groupId, { childId: view.groups[0].children[0].id, texte: "Lire", pourLe: dans10 });
+  const { db } = await import("@/server/db");
+  const messageId = (await db.message.findFirstOrThrow({ where: { groupId } })).id;
   ctx = {
+    activiteId,
+    devoirId,
+    messageId,
     demandeId,
     dans10,
     parent,
@@ -53,6 +64,16 @@ type Call = (actor: SessionUser | null) => Promise<unknown>;
 
 /** Fonctions sur une ressource de famille : [nom, appel, les proches sont-ils refusés ?] */
 const GUARDED: Record<string, { call: Call; procheDenied: boolean }> = {
+  getEnfants: { call: (a) => enfants.getEnfants(a, ctx.groupId), procheDenied: false },
+  ajouterActivite: { call: (a) => enfants.ajouterActivite(a, ctx.groupId, { titre: "X", date: ctx.dans10, hebdo: false }), procheDenied: true },
+  retirerActivite: { call: (a) => enfants.retirerActivite(a, ctx.activiteId), procheDenied: true },
+  ajouterDevoir: { call: (a) => enfants.ajouterDevoir(a, ctx.groupId, { childId: ctx.childId, texte: "X", pourLe: ctx.dans10 }), procheDenied: true },
+  cocherDevoir: { call: (a) => enfants.cocherDevoir(a, ctx.devoirId, true), procheDenied: true },
+  setInfoEnfant: { call: (a) => enfants.setInfoEnfant(a, ctx.childId, "ecole", "X"), procheDenied: true },
+  envoyerCarnet: { call: (a) => enfants.envoyerCarnet(a, ctx.groupId, { sac: ["X"], nouvelles: "" }), procheDenied: true },
+  bienArrives: { call: (a) => enfants.bienArrives(a, ctx.groupId), procheDenied: true },
+  demanderNouvelles: { call: (a) => enfants.demanderNouvelles(a, ctx.groupId), procheDenied: true },
+  marquerMessageLu: { call: (a) => enfants.marquerMessageLu(a, ctx.messageId), procheDenied: true },
   suiviDemandes: { call: (a) => liens.suiviDemandes(a, ctx.groupId), procheDenied: true },
   marquerPartage: { call: (a) => liens.marquerPartage(a, ctx.demandeId), procheDenied: true },
   getPlanning: { call: (a) => planning.getPlanning(a, ctx.groupId, ctx.dans10, addDays(ctx.dans10, 6)), procheDenied: false },
@@ -166,7 +187,7 @@ describe("accès interdit", () => {
   });
 
   it("chaque fonction serveur exportée a son test d'accès", () => {
-    const exported = [...Object.entries(famille), ...Object.entries(auth), ...Object.entries(planning), ...Object.entries(liens)]
+    const exported = [...Object.entries(famille), ...Object.entries(auth), ...Object.entries(planning), ...Object.entries(liens), ...Object.entries(enfants)]
       .filter(([, v]) => typeof v === "function")
       .map(([k]) => k);
     const missing = exported.filter((k) => !(k in GUARDED) && !SELF_ONLY.has(k) && !PUBLIC.has(k));
