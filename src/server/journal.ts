@@ -21,6 +21,13 @@ export type JournalType =
   | "planning.relance"
   | "planning.lien_partage"
   | "parent.email_verifie"
+  | "activite.ajoutee"
+  | "activite.retiree"
+  | "devoir.ajoute"
+  | "devoir.fait"
+  | "devoir.rouvert"
+  | "info.modifiee"
+  | "message.envoye"
   | "vacances.ajoutees"
   | "vacances.importees";
 

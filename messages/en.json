@@ -65,7 +65,6 @@
     "voirPlanning": "See the schedule"
   },
   "bientot": {
-    "enfants": "Here: activities, homework, useful info and handover notes. Coming soon.",
     "argent": "Here: expenses, balance and statements. Coming soon."
   },
   "aide": {
@@ -178,7 +177,9 @@
     "emailAutre": "Enter the address already confirmed.",
     "lienInvalide": "This link is no longer valid.",
     "emailVerrouille": "The other parent has confirmed their email: only they can change it.",
-    "tropDEnvois": "Too many messages today. Try again tomorrow or share the link yourself."
+    "tropDEnvois": "Too many messages today. Try again tomorrow or share the link yourself.",
+    "carnetVide": "Add at least one item or some news.",
+    "dejaDemande": "Your request for news has already been sent."
   },
   "email": {
     "codeSujet": "Your {app} code: {code}",
@@ -188,7 +189,10 @@
     "rappelSujet": "Reminder: {auteur} is waiting for your answer",
     "rappelCorps": "Hello,\n\n{auteur} is still waiting for your answer:\n{quoi}\n\nAnswer in one tap: {url}\n\nDon’t want emails from {app} any more? {stop}",
     "codeLienSujet": "Your {app} code: {code}",
-    "codeLienCorps": "Your code to confirm your email: {code}\n\nIt is valid for 10 minutes. If you didn’t ask for it, ignore this message."
+    "codeLienCorps": "Your code to confirm your email: {code}\n\nIt is valid for 10 minutes. If you didn’t ask for it, ignore this message.",
+    "infoSujet": "{auteur} sent you a message on {app}",
+    "infoCorps": "Hello,\n\n{texte}\n\nOpen {app}: {url}\n\nDon’t want emails from {app} any more? {stop}",
+    "infoBouton": "Open {app}"
   },
   "planning": {
     "titre": "Schedule",
@@ -355,5 +359,75 @@
     "bouton": "Stop all emails",
     "fait": "Done. No more emails will be sent to this address.",
     "invalide": "This link is not valid."
+  },
+  "infos": {
+    "activite": "{auteur} added to the plan: {titre}, {enfants}, {hebdo, select, oui {every {jour}} other {{date}}}{heure, select, vide {} other { at {heure}}}{lieu, select, vide {} other {, {lieu}}}.",
+    "tous": "all the children",
+    "devoir": "Homework for {enfant}, {date}: {texte}.",
+    "carnet": "Handover notes sent by {auteur}.",
+    "carnetDevoirs": "Homework left: {liste}.",
+    "carnetSac": "In the bag: {liste}.",
+    "carnetNouvelles": "News: {texte}",
+    "arrives": "{auteur} confirms everyone arrived safely ({enfants}).",
+    "nouvelles": "{auteur} is asking for news: is everything all right for {enfants}?"
+  },
+  "enfants": {
+    "titre": "Children",
+    "gererFamille": "Manage my family",
+    "avecToi": "With you tonight",
+    "chezAutre": "With {nom} tonight",
+    "sansRythme": "No custody schedule yet.",
+    "rassure": "Reassure {nom} in one tap.",
+    "bienArrives": "Let them know: arrived safely",
+    "demanderNouvelles": "Ask for news",
+    "envoye": "Sent.",
+    "programme": "The plan",
+    "aucuneActivite": "Nothing planned. Add a first activity.",
+    "ajouterActivite": "Add an activity or outing",
+    "type": "Type",
+    "uneFois": "Just once",
+    "chaqueSemaine": "Every week",
+    "pour": "For",
+    "tous": "All",
+    "quoi": "What?",
+    "date": "Date",
+    "aPartirDu": "Starting on",
+    "heure": "Time",
+    "lieu": "Place",
+    "affaires": "To pack in the bag",
+    "enregistrerActivite": "Save and tell {nom}",
+    "retirer": "Remove",
+    "retirerAria": "Remove {titre}",
+    "accompagne": "{moi, select, oui {You’re taking them} non {{nom} is taking them} other {No schedule yet}}",
+    "chaqueSemaineLigne": "Every week",
+    "sac": "Bag: {affaires}",
+    "devoirs": "Homework",
+    "aucunDevoir": "No homework noted.",
+    "ajouterDevoir": "Add homework",
+    "enfant": "Child",
+    "pourQuand": "Due when?",
+    "noterDevoir": "Note it and tell {nom}",
+    "pourLe": "{enfant}, due {date}",
+    "infos": "Useful info",
+    "infosAide": "Visible and editable by both of you.",
+    "infosDe": "For {nom}",
+    "cles": {
+      "ecole": "School",
+      "allergies": "Allergies",
+      "medecin": "Doctor",
+      "vetements": "Clothes and shoe size",
+      "autre": "Other"
+    },
+    "carnet": "Handover notes",
+    "carnetAide": "Homework not done yet is added automatically.",
+    "sacPreparer": "Bag to pack (one item per line)",
+    "nouvelles": "News",
+    "envoyerCarnet": "Send the notes to {nom}",
+    "messages": "Your latest messages",
+    "aucunMessage": "No messages yet.",
+    "parMoi": "By you",
+    "par": "By {nom}",
+    "lu": "Read",
+    "repondreArrives": "Yes, arrived safely"
   }
 }

@@ -110,8 +110,8 @@ describe("demandes suivantes par e-mail", () => {
 
     // Rejouer la tâche n'envoie pas deux fois.
     const maintenant = new Date(Math.max(Date.now(), envois[0].prevuPour.getTime()));
-    expect(await traiterEnvois(db, sender, cfg, maintenant)).toBe(1);
-    expect(await traiterEnvois(db, sender, cfg, maintenant)).toBe(0);
+    expect(await traiterEnvois(db, sender, cfg, maintenant, groupId)).toBe(1);
+    expect(await traiterEnvois(db, sender, cfg, maintenant, groupId)).toBe(0);
     const mail = boite.at(-1)!;
     expect(mail).toMatchObject({ to: emailB, kind: "planning_demande" });
     expect(mail.subject).toContain("Ingrid te demande ton accord");
@@ -126,7 +126,7 @@ describe("demandes suivantes par e-mail", () => {
       liens.repondreParLien({ token, accepte: false, viewer: null, appareil: null }),
     ]);
     expect(r.filter((x) => x.status === "fulfilled")).toHaveLength(1);
-    expect(await traiterEnvois(db, sender, cfg, plusTard())).toBe(0);
+    expect(await traiterEnvois(db, sender, cfg, plusTard(), groupId)).toBe(0);
     const rappel = await db.envoi.findFirstOrThrow({ where: { demandeId: id, type: "rappel" } });
     expect(rappel.annuleLe).not.toBeNull();
   });
@@ -136,7 +136,7 @@ describe("demandes suivantes par e-mail", () => {
     const envoi = await db.envoi.findFirstOrThrow({ where: { demandeId: id, type: "demande" } });
     expect(liens.jetonArretValide(`${envoi.id}.faux`)).toBe(false);
     expect(await liens.arreterEmails(jetonArret(envoi.id))).toBe(true);
-    expect(await traiterEnvois(db, sender, cfg, plusTard())).toBe(0);
+    expect(await traiterEnvois(db, sender, cfg, plusTard(), groupId)).toBe(0);
     const autre = await nouvelleDemande(15);
     expect(await db.envoi.count({ where: { demandeId: autre } })).toBe(0);
     expect((await liens.suiviDemandes(A, groupId))[autre].rappelPrevu).toBe(false);
@@ -148,7 +148,7 @@ describe("demandes suivantes par e-mail", () => {
     const enPanne = { send: async () => Promise.reject(new Error("panne")) };
     let t = plusTard();
     for (let i = 0; i < 5; i++) {
-      await traiterEnvois(db, enPanne, cfg, t);
+      await traiterEnvois(db, enPanne, cfg, t, groupId);
       t = new Date(t.getTime() + 24 * 3600 * 1000);
     }
     const e = await db.envoi.findFirstOrThrow({ where: { demandeId: id, type: "demande" } });

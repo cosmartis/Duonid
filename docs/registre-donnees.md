@@ -23,6 +23,8 @@ Tenu à jour à chaque étape (CLAUDE.md, section 9). Brouillon à faire relire 
 | Appareils reconnus (empreinte du jeton) | Éviter de redemander le code pendant 90 jours | 90 jours, puis effacés | Hébergeur VPS | UE |
 | File d'envoi des e-mails (adresse, type, dates) | Demandes, rappels, relances | Règle à valider par le juriste | Hébergeur VPS ; Brevo pour l'envoi | UE ; Brevo : France |
 | Adresses qui ont tout arrêté (empreinte seulement) | Ne plus jamais écrire à ces adresses | Permanent | Hébergeur VPS | UE |
+| Activités, devoirs, infos utiles des enfants (texte libre) | Organisation entre les deux parents | Durée du groupe | Hébergeur VPS | UE |
+| Messages entre parents (carnet de relais, nouvelles) | Informer l'autre parent | Durée du groupe | Hébergeur VPS ; Brevo pour l'e-mail | UE |
 | Liste d'attente (e-mail, pays, langue) | Prévenir à l'ouverture du pays | Jusqu'à l'ouverture ou la demande d'effacement | Hébergeur VPS | UE |
 
 Brevo est branché (envoi des e-mails, activé par EMAIL_PROVIDER=brevo) : pays et sous-traitants à confirmer dans son contrat. Prestataires à ajouter quand ils seront branchés : Stripe (étape 6), API Claude (étape 7), stockage S3 UE (étapes 5 et 7).
