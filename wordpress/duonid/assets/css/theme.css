@@ -1,0 +1,124 @@
+/* DuoNid : compléments à theme.json. Couleurs et polices viennent des réglages globaux. */
+
+:root { color-scheme: light dark; --duonid-entete: linear-gradient(165deg, #a9c4b3 0%, #cfdad3 55%, #e6e8e7 100%); }
+
+/* Mode sombre (section 5 du cahier des charges) */
+@media (prefers-color-scheme: dark) {
+	html:root {
+		--wp--preset--color--fond: #161417;
+		--wp--preset--color--texte: #f2eff1;
+		--wp--preset--color--texte-secondaire: #aaa2aa;
+		--wp--preset--color--surface: #211e22;
+		--wp--preset--color--filet: #353036;
+		--wp--preset--color--lavande: #a69ccf;
+		--wp--preset--color--sable: #d6bd92;
+		--wp--preset--gradient--entete: linear-gradient(165deg, #2b4a3b 0%, #26332d 55%, #232526 100%);
+		--duonid-entete: linear-gradient(165deg, #2b4a3b 0%, #26332d 55%, #232526 100%);
+	}
+	/* Le logo reste tel quel : posé sur un fond clair. */
+	.duonid-logo { background: #fff; border-radius: 14px; padding: 4px 10px; }
+	.duonid-demo__tel { border-color: #3a353b; }
+}
+
+body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+:where(a, button, input, select, textarea, summary):focus-visible { outline: 3px solid #3a6fd8; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+img { height: auto; max-width: 100%; }
+
+/* Boutons : zones tactiles d'au moins 44 px */
+.wp-element-button, .wp-block-button__link { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; transition: opacity .15s; }
+.wp-block-button__link:hover { opacity: .88; }
+.wp-block-button.is-style-outline > .wp-block-button__link { background: transparent; color: var(--wp--preset--color--texte); border: 1.5px solid currentColor; padding: 11.5px 20.5px; }
+
+/* En-tête */
+.duonid-entete { padding-top: 10px; padding-bottom: 10px; position: relative; z-index: 2; }
+.duonid-entete__ligne { gap: 8px 24px; align-items: center; }
+.duonid-logo { display: inline-flex; align-items: center; min-height: 44px; }
+.duonid-logo img { height: 44px; width: auto; display: block; }
+.duonid-entete .duonid-menu { font-weight: 600; }
+.duonid-entete__actions { gap: 8px; }
+.duonid-entete .wp-block-button__link { padding: 9px 16px; min-height: 44px; font-size: 15px; }
+.duonid-entete .is-style-outline > .wp-block-button__link { padding: 7.5px 14.5px; }
+@media (max-width: 900px) {
+	.duonid-entete__ligne { flex-wrap: wrap !important; }
+	.duonid-entete .duonid-menu--principal { order: 3; flex-basis: 100%; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 0 20px; }
+	.duonid-entete .duonid-menu--principal ul { flex-wrap: nowrap; white-space: nowrap; gap: 0 18px; }
+}
+@media (max-width: 480px) {
+	.duonid-logo img { height: 36px; }
+	.wp-block-buttons > .wp-block-button.duonid-connexion { display: none; }
+}
+/* Accueil et page d'arrivée : l'en-tête se pose sur le dégradé, sans coupure */
+:root { --duonid-h-entete: 64px; }
+@media (max-width: 900px) { :root { --duonid-h-entete: 118px; } }
+.duonid-modele-arrivee { --duonid-h-entete: 64px; }
+.duonid-avec-degrade .wp-site-blocks { position: relative; }
+.duonid-avec-degrade header.wp-block-template-part { position: absolute; top: 0; left: 0; right: 0; z-index: 3; margin: 0; }
+.duonid-avec-degrade .duonid-hero:first-child { padding-top: calc(var(--duonid-h-entete) + var(--wp--preset--spacing--40)); }
+.wp-site-blocks > main, .wp-site-blocks > footer { margin-block-start: 0; }
+
+/* Page standard */
+.duonid-page { padding-top: var(--wp--preset--spacing--50); padding-bottom: var(--wp--preset--spacing--60); }
+.duonid-page > .wp-block-post-title { margin-bottom: var(--wp--preset--spacing--40); }
+.duonid-accueil { margin-top: 0; }
+.duonid-accueil > .entry-content > * { margin-block-start: 0; }
+
+/* Accueil */
+.duonid-hero { background: var(--duonid-entete); padding-top: var(--wp--preset--spacing--50); padding-bottom: var(--wp--preset--spacing--60); }
+.duonid-hero > *, .duonid-section > *, .duonid-cta > * { max-width: var(--wp--style--global--wide-size) !important; }
+.duonid-hero__colonnes, .duonid-demo__colonnes { align-items: center !important; gap: var(--wp--preset--spacing--50) !important; }
+.duonid-hero h1 { font-size: var(--wp--preset--font-size--titre-1); }
+.duonid-surtitre { font-weight: 600; letter-spacing: .01em; }
+.duonid-sous-titre { font-size: var(--wp--preset--font-size--grand); }
+.duonid-petit { font-size: var(--wp--preset--font-size--petit); color: var(--wp--preset--color--texte-secondaire); }
+.duonid-hero .duonid-petit { color: inherit; opacity: .85; }
+
+.duonid-section { background: var(--wp--preset--color--fond); padding-top: var(--wp--preset--spacing--60); padding-bottom: var(--wp--preset--spacing--60); }
+.duonid-section--surface { background: var(--wp--preset--color--surface); }
+.duonid-section--video .wp-block-video { max-width: 900px !important; }
+
+.duonid-etapes { gap: var(--wp--preset--spacing--40) !important; }
+.duonid-etape__num { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-family: var(--wp--preset--font-family--titre); font-size: 22px; background: var(--wp--preset--color--lavande); color: #1b181c; margin-bottom: 4px; }
+.duonid-etapes > .wp-block-column:nth-child(2) .duonid-etape__num { background: var(--wp--preset--color--sable); }
+.duonid-etapes > .wp-block-column:nth-child(3) .duonid-etape__num { background: var(--wp--preset--color--sauge); }
+.duonid-etapes h3, .duonid-cartes h3 { margin-top: 8px; }
+
+.duonid-cartes { gap: 16px !important; flex-wrap: wrap !important; }
+.duonid-cartes > .wp-block-column { background: var(--wp--preset--color--surface); border-radius: 22px; padding: 22px; flex: 1 1 220px !important; }
+.duonid-cartes > .wp-block-column > * + * { margin-top: 8px; }
+
+.duonid-cta { background: var(--duonid-entete); text-align: center; padding-top: var(--wp--preset--spacing--60); padding-bottom: var(--wp--preset--spacing--60); }
+.duonid-cta .wp-block-buttons { justify-content: center; }
+
+.duonid-encadre { background: var(--wp--preset--color--surface); border-radius: 24px; padding: 28px; margin-top: var(--wp--preset--spacing--50); }
+
+.duonid-avertissement { background: #fbecc6; color: #3d2c00; border-radius: 14px; padding: 12px 16px; }
+
+/* Listes à puces plus aérées */
+.entry-content ul.wp-block-list { display: grid; gap: 8px; padding-left: 1.2em; }
+
+/* Questions (blocs Détails) */
+.wp-block-details summary { font-weight: 600; cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 12px; list-style: none; }
+.wp-block-details summary::-webkit-details-marker { display: none; }
+.wp-block-details summary::after { content: "+"; margin-left: auto; font-size: 24px; line-height: 1; font-weight: 400; }
+.wp-block-details[open] summary::after { content: "–"; }
+.wp-block-details > :not(summary) { margin-top: 8px; color: var(--wp--preset--color--texte-secondaire); }
+
+/* Blog */
+.duonid-blog .wp-block-post-template { display: grid; gap: var(--wp--preset--spacing--50); }
+.duonid-blog .wp-block-post-title { font-size: var(--wp--preset--font-size--titre-3); margin: 0; }
+.duonid-blog .wp-block-post-title a { text-decoration: none; }
+.duonid-blog .wp-block-post-title a:hover { text-decoration: underline; }
+.duonid-blog .wp-block-post-date { margin-top: 4px; }
+.wp-block-query-pagination { margin-top: var(--wp--preset--spacing--50); gap: 12px; }
+.wp-block-query-pagination a, .wp-block-query-pagination span { min-height: 44px; display: inline-flex; align-items: center; }
+
+/* Pied de page */
+.duonid-pied { background: var(--wp--preset--color--surface); padding-top: var(--wp--preset--spacing--50); padding-bottom: var(--wp--preset--spacing--40); font-size: var(--wp--preset--font-size--petit); margin-top: 0; }
+.duonid-pied > .alignwide { gap: 16px 40px; }
+.duonid-pied__nom { font-family: var(--wp--preset--font-family--titre); font-size: 24px; margin: 0; }
+.duonid-pied__marque { gap: 4px; }
+.duonid-pied .duonid-menu--principal ul { flex-direction: column; gap: 0; }
+.duonid-pied__bas { border-top: 1px solid var(--wp--preset--color--filet); padding-top: 12px; margin-top: var(--wp--preset--spacing--40); color: var(--wp--preset--color--texte-secondaire); }
+.duonid-pied__bas a { color: inherit; }
+.duonid-menu--langues a[aria-current] { font-weight: 700; }

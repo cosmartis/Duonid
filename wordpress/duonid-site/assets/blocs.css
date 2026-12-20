@@ -1,0 +1,70 @@
+/* Styles de base des blocs DuoNid. Le thème DuoNid les complète ; ils restent lisibles avec un autre thème. */
+.duonid-menu ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 20px}
+.duonid-menu a{color:inherit;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.duonid-menu a:hover,.duonid-menu a[aria-current]{text-decoration:underline;text-underline-offset:4px}
+
+.duonid-prix__pays{margin:0 0 16px}
+.duonid-prix__pays select{min-height:44px;padding:0 12px;border-radius:12px;font:inherit}
+.duonid-prix__grille{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.duonid-prix__carte{position:relative;display:flex;flex-direction:column;gap:12px;padding:24px;border-radius:24px;background:var(--wp--preset--color--surface,#f6f4f5);border:1.5px solid var(--wp--preset--color--filet,#e3dfe3)}
+.duonid-prix__carte--avant{border:2px solid var(--wp--preset--color--texte,#1b181c)}
+.duonid-prix__nom{margin:0;font-family:var(--wp--preset--font-family--titre,Georgia,serif);font-size:24px;font-weight:500}
+.duonid-prix__carte ul{margin:0;padding-left:1.2em;display:grid;gap:4px}
+.duonid-prix__carte .wp-block-button{margin-top:auto}
+.duonid-prix__carte .wp-block-button__link{display:block;text-align:center;width:100%}
+.duonid-prix__badge{align-self:flex-start;margin:0;padding:2px 10px;border-radius:999px;font-size:14px;font-weight:600;background:var(--wp--preset--color--sauge,#a9c4b3);color:#1b181c}
+.duonid-prix__montant{margin:0;font-family:var(--wp--preset--font-family--titre,Georgia,serif);font-size:44px;font-weight:500;line-height:1.05}
+.duonid-prix__montant small{font-family:var(--wp--preset--font-family--texte,system-ui,sans-serif);font-size:16px;font-weight:400;color:var(--wp--preset--color--texte-secondaire,#68616a)}
+.duonid-prix__calcul{margin:0;font-weight:600}
+.duonid-prix__calcul[hidden]{display:none}
+.duonid-prix__note{margin:16px 0 0;color:var(--wp--preset--color--texte-secondaire,#68616a);font-size:15px}
+
+.duonid-contact form{display:grid;gap:14px;max-width:560px}
+.duonid-contact *,.duonid-prix *,.duonid-demo *{box-sizing:border-box}
+.duonid-contact p{margin:0}
+.duonid-contact label{display:block;font-weight:600;margin-bottom:4px}
+.duonid-contact input,.duonid-contact textarea{width:100%;min-height:48px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--wp--preset--color--filet,#e3dfe3);background:var(--wp--preset--color--fond,#fff);color:inherit;font:inherit}
+.duonid-contact input:focus-visible,.duonid-contact textarea:focus-visible{outline:3px solid #3a6fd8;outline-offset:1px}
+.duonid-contact__piege{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
+.duonid-contact__info{font-size:14px;color:var(--wp--preset--color--texte-secondaire,#68616a)}
+.duonid-contact__ok,.duonid-contact__erreur{padding:12px 16px;border-radius:14px;margin:0 0 16px!important;font-weight:600}
+.duonid-contact__ok{background:#dcebe2;color:#173a27}
+.duonid-contact__erreur{background:#f7dcd6;color:#5c1a0e}
+.duonid-contact button{min-height:48px;cursor:pointer}
+
+/* Démonstration (téléphone) */
+.duonid-demo{margin:0 auto;max-width:340px;display:grid;gap:10px;justify-items:center}
+.duonid-demo__tel{width:100%;border:9px solid #1b181c;border-radius:40px;overflow:hidden;background:var(--wp--preset--color--fond,#fff);color:var(--wp--preset--color--texte,#1b181c);box-shadow:0 20px 50px rgba(27,24,28,.18);display:flex;flex-direction:column;min-height:540px;font-size:15px;line-height:1.4}
+.duonid-demo p{margin:0}
+.duonid-demo figcaption{font-size:14px;color:var(--wp--preset--color--texte-secondaire,#68616a);text-align:center}
+.duonid-demo__entete{padding:28px 20px 22px;background:var(--duonid-entete,linear-gradient(165deg,#a9c4b3,#cfdad3 55%,#e6e8e7));color:inherit}
+.duonid-demo__petit{font-size:14px;font-weight:600;color:var(--wp--preset--color--texte-secondaire,#68616a)}
+.duonid-demo__entete .duonid-demo__petit{color:inherit}
+.duonid-demo__titre{font-family:var(--wp--preset--font-family--titre,Georgia,serif);font-weight:500;font-size:28px;line-height:1.1;margin-top:4px!important}
+.duonid-demo__corps{flex:1;padding:16px;display:grid;gap:12px;align-content:start}
+.duonid-demo__semaine{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.duonid-demo__semaine span{display:grid;place-items:center;padding:6px 0;border-radius:12px;font-size:12px;color:#1b181c;border:2px solid transparent}
+.duonid-demo__semaine b{font-family:var(--wp--preset--font-family--titre,Georgia,serif);font-size:18px;font-weight:500}
+.duonid-demo .p1{background:#cdc5ea}.duonid-demo .p2{background:#f3ddb8}
+.duonid-demo__semaine .auj{border-color:#1b181c}
+.duonid-demo__semaine .attente{border:2px dashed #1b181c}
+.duonid-demo__legende{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--wp--preset--color--texte-secondaire,#68616a)}
+.duonid-demo__legende span{width:12px;height:12px;border-radius:4px;display:inline-block;margin-left:6px}
+.duonid-demo__carte{padding:12px 14px;border-radius:18px;background:var(--wp--preset--color--surface,#f6f4f5)}
+.duonid-demo__onglets{display:flex;justify-content:space-around;border-top:1px solid var(--wp--preset--color--filet,#e3dfe3);padding:10px 4px;font-size:11px;font-weight:600;color:var(--wp--preset--color--texte-secondaire,#68616a)}
+.duonid-demo__onglets .actif{color:var(--wp--preset--color--texte,#1b181c)}
+.duonid-demo__corps--lien{align-content:center;padding:28px 20px;gap:18px;background:var(--duonid-entete,linear-gradient(165deg,#a9c4b3,#cfdad3 55%,#e6e8e7))}
+.duonid-demo__corps--lien .duonid-demo__petit{color:inherit}
+.duonid-demo__question,.duonid-demo__reponse{display:grid;gap:16px;padding:20px;border-radius:24px;background:var(--wp--preset--color--fond,#fff);box-shadow:0 4px 20px rgba(27,24,28,.08)}
+.duonid-demo__question[hidden],.duonid-demo__reponse[hidden],.duonid-demo [hidden]{display:none}
+.duonid-demo__boutons{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.duonid-demo button{min-height:52px;border-radius:14px;font:inherit;font-weight:700;cursor:pointer;border:0}
+.duonid-demo__boutons [data-reponse=oui]{background:var(--wp--preset--color--texte,#1b181c);color:var(--wp--preset--color--fond,#fff)}
+.duonid-demo__boutons [data-reponse=non],.duonid-demo__rejouer{background:var(--wp--preset--color--surface,#f6f4f5);color:inherit;box-shadow:inset 0 0 0 1.5px var(--wp--preset--color--filet,#e3dfe3)}
+.duonid-demo button:focus-visible{outline:3px solid #3a6fd8;outline-offset:2px}
+.duonid-demo__sans{text-align:center;font-size:14px;color:var(--wp--preset--color--texte-secondaire,#68616a)}
+
+/* Vidéos */
+.wp-block-video video{width:100%;border-radius:20px;display:block}
+.wp-block-video.is-style-vertical{max-width:340px;margin-inline:auto}
+.wp-block-video.is-style-vertical video{aspect-ratio:9/16;object-fit:cover}
