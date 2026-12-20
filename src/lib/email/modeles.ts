@@ -5,12 +5,13 @@
 import { createTranslator } from "next-intl";
 import { getMessages } from "../../i18n/messages";
 import { formatCivil } from "../dates";
+import { formatMoney } from "../money";
 import { escapeHtml, type EmailMessage } from "./index";
 import type frMessages from "../../../messages/fr.json";
 
 type Msgs = typeof frMessages;
 
-export function traducteur<N extends "lien" | "email" | "partage" | "arret" | "planning" | "infos">(locale: string, namespace: N) {
+export function traducteur<N extends "lien" | "email" | "partage" | "arret" | "planning" | "infos" | "releve">(locale: string, namespace: N) {
   return createTranslator({ locale, messages: getMessages(locale) as Msgs, namespace });
 }
 
@@ -126,6 +127,12 @@ export function texteMessage(locale: string, type: string, p: Record<string, unk
       return t("arrives", { auteur, enfants: liste(p.enfants) });
     case "nouvelles":
       return t("nouvelles", { auteur, enfants: liste(p.enfants) });
+    case "depense": {
+      const m = (n: unknown) => formatMoney({ amount: Number(n), currency: String(p.devise) }, locale);
+      return t("depense", { auteur, libelle: String(p.libelle ?? ""), montant: m(p.montant), part: m(p.part) });
+    }
+    case "remboursement":
+      return t("remboursement", { auteur, montant: formatMoney({ amount: Number(p.montant), currency: String(p.devise) }, locale) });
     default:
       return "";
   }

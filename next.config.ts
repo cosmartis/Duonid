@@ -16,6 +16,11 @@ const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
   devIndicators: false,
+  // Photo de ticket : 10 Mo au plus (vérifié côté serveur).
+  experimental: { serverActions: { bodySizeLimit: "11mb" } },
+  // Polices du relevé PDF, lues sur le disque par pdfkit.
+  serverExternalPackages: ["pdfkit", "sharp"],
+  outputFileTracingIncludes: { "/releve": ["./assets/pdf/**"] },
   turbopack: {
     rules: {
       "*.css": {

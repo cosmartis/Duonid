@@ -87,6 +87,8 @@ model CoparentGroup {
   devoirs   Devoir[]
   infos     InfoEnfant[]
   messages  Message[]
+  depenses  Depense[]
+  remboursements Remboursement[]
 }
 
 enum MemberRole {
@@ -392,4 +394,59 @@ model Message {
   envois    Envoi[]
 
   @@index([groupId, createdAt])
+}
+
+/// Dépense partagée. Montants en entiers, dans la plus petite unité de la devise.
+/// Une dépense acceptée ne change plus (déclencheur SQL) : une correction est une nouvelle ligne.
+model Depense {
+  id            String        @id @default(cuid())
+  groupId       String
+  group         CoparentGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  payeParId     String
+  libelle       String
+  /// Montant d'origine et sa devise (ISO 4217).
+  montant       Int
+  devise        String
+  /// Devise du groupe au moment de la dépense.
+  deviseGroupe  String
+  /// Taux devise d'origine → devise du groupe (texte décimal), sa source et sa date. Vides si même devise.
+  taux          String?
+  tauxSource    String?
+  tauxDate      String?
+  /// Montant en devise du groupe, figé à l'acceptation.
+  montantGroupe Int?
+  /// Part de l'autre parent, en points de base (5000 = 50 %).
+  partAutreBp   Int
+  date          String
+  mensuelle     Boolean       @default(false)
+  /// Occurrence mensuelle : dépense d'origine.
+  origineId     String?
+  /// Fin d'une dépense mensuelle (plus d'occurrence après cette date).
+  arreteeLe     DateTime?
+  ticketCle     String?
+  statut        DemandeStatut @default(PROPOSEE)
+  reponduParId  String?
+  reponduLe     DateTime?
+  annuleeLe     DateTime?
+  createdAt     DateTime      @default(now())
+
+  @@index([groupId, statut])
+  @@unique([origineId, date])
+}
+
+/// Remboursement noté à la main, confirmé par celui qui reçoit.
+model Remboursement {
+  id          String        @id @default(cuid())
+  groupId     String
+  group       CoparentGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  deId        String
+  aId         String
+  montant     Int
+  devise      String
+  date        String
+  statut      DemandeStatut @default(PROPOSEE)
+  reponduLe   DateTime?
+  createdAt   DateTime      @default(now())
+
+  @@index([groupId, statut])
 }
