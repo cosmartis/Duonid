@@ -16,6 +16,7 @@ import * as abonnement from "@/server/abonnement";
 import * as position from "@/server/position";
 import * as assistant from "@/server/assistant";
 import * as documents from "@/server/documents";
+import * as affiliation from "@/server/affiliation";
 import { addDays, civilDateInZone } from "@/lib/dates";
 import type { SessionUser } from "@/server/auth";
 import { makeFamily, signIn, uniqueEmail } from "../support/helpers";
@@ -88,6 +89,13 @@ type Call = (actor: SessionUser | null) => Promise<unknown>;
 
 /** Fonctions sur une ressource de famille : [nom, appel, les proches sont-ils refusés ?] */
 const GUARDED: Record<string, { call: Call; procheDenied: boolean }> = {
+  // Administration : réservée aux adresses de ADMIN_EMAILS.
+  listeAffiliesAdmin: { call: (a) => affiliation.listeAffiliesAdmin(a), procheDenied: true },
+  deciderAffilie: { call: (a) => affiliation.deciderAffilie(a, "x", "VALIDE", ""), procheDenied: true },
+  deciderRattachement: { call: (a) => affiliation.deciderRattachement(a, "x", true), procheDenied: true },
+  preparerVersementsAdmin: { call: (a) => affiliation.preparerVersementsAdmin(a, "2027-01"), procheDenied: true },
+  exportVersementsAdmin: { call: (a) => affiliation.exportVersementsAdmin(a), procheDenied: true },
+  marquerVersementPayeAdmin: { call: (a) => affiliation.marquerVersementPayeAdmin(a, "x", "r"), procheDenied: true },
   listDocuments: { call: (a) => documents.listDocuments(a, ctx.groupId), procheDenied: true },
   getDocument: { call: (a) => documents.getDocument(a, "doc-inconnu"), procheDenied: true },
   lireDocument: { call: (a) => documents.lireDocument(a, "doc-inconnu", "voir", "0", "x"), procheDenied: true },
@@ -188,6 +196,10 @@ const GUARDED: Record<string, { call: Call; procheDenied: boolean }> = {
 
 /** Fonctions qui n'agissent que sur la personne elle-même (aucun identifiant de ressource en entrée). */
 const SELF_ONLY = new Set([
+  "candidater",
+  "getEspaceAffilie",
+  "releveAffilie",
+  "noterVisiteAffilie",
   "documentsVerifies",
   "demanderCodeDocuments",
   "verifierCodeDocuments",
@@ -206,6 +218,10 @@ const SELF_ONLY = new Set([
 ]);
 /** Fonctions publiques par nature (avant connexion) ou utilitaires sans donnée. */
 const PUBLIC = new Set([
+  // Lien d'affilié : compte un clic, sans donnée ; IBAN : calcul pur ; estAdmin : lecture de la configuration.
+  "visiterLienAffilie",
+  "ibanValide",
+  "estAdmin",
   // Lien hors famille : jeton puis code (tests dans documents.test.ts). Liens signés : fabriques sans donnée.
   "etatLienExterne",
   "ouvrirLienExterne",
@@ -275,7 +291,7 @@ describe("accès interdit", () => {
   });
 
   it("chaque fonction serveur exportée a son test d'accès", () => {
-    const exported = [...Object.entries(famille), ...Object.entries(auth), ...Object.entries(planning), ...Object.entries(liens), ...Object.entries(enfants), ...Object.entries(argent), ...Object.entries(releve), ...Object.entries(abonnement), ...Object.entries(position), ...Object.entries(assistant), ...Object.entries(documents)]
+    const exported = [...Object.entries(famille), ...Object.entries(auth), ...Object.entries(planning), ...Object.entries(liens), ...Object.entries(enfants), ...Object.entries(argent), ...Object.entries(releve), ...Object.entries(abonnement), ...Object.entries(position), ...Object.entries(assistant), ...Object.entries(documents), ...Object.entries(affiliation)]
       .filter(([, v]) => typeof v === "function")
       .map(([k]) => k);
     const missing = exported.filter((k) => !(k in GUARDED) && !SELF_ONLY.has(k) && !PUBLIC.has(k));

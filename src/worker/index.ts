@@ -13,6 +13,7 @@ import { creerOccurrencesMensuelles } from "./mensuelles";
 import { effacerPositions } from "./positions";
 import { effacerDocuments, rappelsExpiration } from "./documents";
 import { stockageDepuisEnv } from "../lib/stockage";
+import { rendrePayables } from "../lib/affiliation";
 import { appliquerEcheances, envoyerPreavis } from "../lib/abonnement";
 import { paiementDepuisEnv } from "../lib/paiement";
 import { emailPreavis } from "../lib/email/modeles";
@@ -82,6 +83,9 @@ async function main() {
   await boss.work(QUEUES.mensuelles, async () => {
     const n = await creerOccurrencesMensuelles(db);
     if (n) console.log("mensuelles", JSON.stringify({ creees: n }));
+    // Affiliation : commissions de plus de 30 jours devenues payables.
+    const payables = await rendrePayables(db);
+    if (payables) console.log("affiliation", JSON.stringify({ payables }));
   });
   await boss.send(QUEUES.mensuelles, {}, { singletonKey: "demarrage" });
   // Abonnements : fins, débuts programmés, renouvellements factices, e-mail avant le renouvellement annuel.

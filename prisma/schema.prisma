@@ -523,6 +523,8 @@ model PaiementAbonnement {
   abonnementId String
   abonnement   Abonnement @relation(fields: [abonnementId], references: [id], onDelete: Cascade)
   montant      Int
+  /// Taxe incluse dans le montant (TVA ou taxe locale) ; hors taxes = montant - taxe.
+  taxe         Int        @default(0)
   devise       String
   /// Référence du fournisseur (facture, remboursement) : un seul effet par référence.
   reference    String     @unique
@@ -650,4 +652,125 @@ model LienDocument {
   createdAt     DateTime  @default(now())
 
   @@index([documentId])
+}
+
+/// Remboursement ou contestation d'un paiement d'abonnement : une nouvelle ligne, le paiement n'est jamais réécrit.
+model RemboursementAbonnement {
+  id         String   @id @default(cuid())
+  paiementId String
+  reference  String   @unique
+  montant    Int
+  /// « remboursement » ou « contestation »
+  motif      String
+  createdAt  DateTime @default(now())
+
+  @@index([paiementId])
+}
+
+enum StatutAffilie {
+  CANDIDAT
+  VALIDE
+  REFUSE
+  SUSPENDU
+}
+
+/// Créateur de contenu, blog ou association qui recommande l'application.
+model Affilie {
+  id                    String        @id @default(cuid())
+  userId                String        @unique
+  code                  String        @unique
+  statut                StatutAffilie @default(CANDIDAT)
+  nomPublic             String
+  /// micro_entreprise, societe, association
+  statutEntreprise      String
+  numeroEntreprise      String?
+  site                  String
+  /// Coordonnées de paiement (IBAN, titulaire), chiffrées.
+  paiementChiffre       String?
+  conditionsVersion     String
+  conditionsAccepteesLe DateTime
+  /// Taux et durée propres à cet affilié (sinon la configuration).
+  tauxBp                Int?
+  dureeMois             Int?
+  ipHash                String?
+  raison                String?
+  decideLe              DateTime?
+  createdAt             DateTime      @default(now())
+}
+
+/// Clic sur un lien d'affilié : aucune donnée personnelle, seulement l'heure et un hachage d'adresse IP pour les contrôles.
+model ClicAffilie {
+  id        String   @id @default(cuid())
+  affilieId String
+  ipHash    String?
+  createdAt DateTime @default(now())
+
+  @@index([affilieId, createdAt])
+}
+
+/// Dernier lien d'affilié suivi par une personne avant son premier paiement.
+model VisiteAffilie {
+  userId    String   @id
+  affilieId String
+  ipHash    String?
+  le        DateTime
+}
+
+/// Abonné rattaché une fois pour toutes, avec les règles en vigueur ce jour-là.
+model AbonneAffilie {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  affilieId String
+  tauxBp    Int
+  /// null : tant qu'il reste abonné.
+  dureeMois Int?
+  /// Contrôle anti-fraude : en attente de vérification manuelle par Hamid.
+  bloque    Boolean  @default(false)
+  raison    String?
+  rattacheLe DateTime @default(now())
+
+  @@index([affilieId])
+}
+
+enum StatutCommission {
+  EN_ATTENTE
+  PAYABLE
+  VERSEE
+  ANNULEE
+}
+
+/// Commission sur un paiement réellement encaissé. Une correction après versement crée une ligne négative.
+model CommissionAffilie {
+  id          String           @id @default(cuid())
+  affilieId   String
+  paiementId  String
+  /// Ligne d'origine, pour une correction (montant négatif).
+  correctionDe String?
+  baseHT      Int
+  devise      String
+  tauxBp      Int
+  montant     Int
+  statut      StatutCommission @default(EN_ATTENTE)
+  payableLe   DateTime
+  versementId String?
+  raison      String?
+  createdAt   DateTime         @default(now())
+
+  /// Un seul effet : « paiementId » pour la commission, « paiementId:référence » pour une correction.
+  cle         String           @unique
+  @@index([affilieId, statut])
+}
+
+model VersementAffilie {
+  id        String    @id @default(cuid())
+  affilieId String
+  montant   Int
+  devise    String
+  /// Mois concerné (AAAA-MM).
+  mois      String
+  payeLe    DateTime?
+  reference String?
+  createdAt DateTime  @default(now())
+
+  @@unique([affilieId, mois, devise])
 }

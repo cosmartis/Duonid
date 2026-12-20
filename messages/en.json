@@ -144,7 +144,9 @@
     "fermerAutres": "Sign out all other sessions",
     "deconnexion": "Sign out",
     "enregistre": "Saved.",
-    "enregistrer": "Save"
+    "enregistrer": "Save",
+    "affiliation": "Affiliate programme",
+    "admin": "Admin"
   },
   "erreurs": {
     "invalide": "Please check this field.",
@@ -205,6 +207,10 @@
       "tropDePages": "20 pages at most per document.",
       "quota": "The family’s papers space is full.",
       "pasProprietaire": "Only the parent who added this document can change it."
+    },
+    "affiliation": {
+      "dejaCandidat": "You’ve already applied.",
+      "raison": "Write the reason for this decision."
     }
   },
   "email": {
@@ -717,5 +723,85 @@
       "invalide": "This link is no longer valid. Ask the person who sent it for a new one.",
       "erreurCode": "This code doesn’t match."
     }
+  },
+  "affiliation": {
+    "titre": "Affiliate programme",
+    "intro": "Do you recommend the app on your blog, channel or association? You earn {taux}% of the amount excluding tax of every payment by subscribers who came through your link, for as long as they stay subscribed.",
+    "pasOuvert": "The affiliate programme isn’t open in your country yet.",
+    "candidature": "Apply",
+    "nomPublic": "Public name (blog, channel, association)",
+    "statutEntreprise": "Status",
+    "statuts": {
+      "micro_entreprise": "Sole trader",
+      "societe": "Company",
+      "association": "Association"
+    },
+    "numeroEntreprise": "Business number",
+    "site": "Your website or channel address",
+    "titulaire": "Account holder",
+    "iban": "IBAN",
+    "ibanAide": "It’s encrypted and only used to pay your commissions.",
+    "pasAvocat": "I am neither a lawyer nor a family mediator.",
+    "accepteConditions": "I accept the programme terms (version {version}).",
+    "envoyer": "Send my application",
+    "conditionsTitre": "Programme terms (draft, to be reviewed by a lawyer)",
+    "conditions": {
+      "c1": "{taux}% commission on the amount excluding tax actually collected, on every payment by the subscriber, for as long as they stay subscribed.",
+      "c2": "The last affiliate link followed in the 30 days before the first payment counts. The subscriber is attached once and for all.",
+      "c3": "A commission becomes payable 30 days after the payment. A refund or dispute cancels it, or deducts it from the next payout.",
+      "c4": "Payout once a month, from €50.",
+      "c5": "Not allowed: recommending yourself or your family, buying ads on the app’s name, publishing without an “advertisement” or “paid partnership” label, promising a legal outcome, sending spam.",
+      "c6": "Lawyers and family mediators are not accepted as paid affiliates.",
+      "c7": "Same card, device, IP address or e-mail as the affiliate: blocked and checked by hand. A suspension cancels unpaid commissions, with a written reason."
+    },
+    "etat": {
+      "CANDIDAT": "Application received. You’ll get an answer after review.",
+      "VALIDE": "You’re an affiliate.",
+      "REFUSE": "Application declined: {raison}",
+      "SUSPENDU": "Account suspended: {raison}"
+    },
+    "tonLien": "Your link",
+    "tonCode": "Your code: {code}",
+    "copier": "Copy link",
+    "copie": "Link copied",
+    "mention": "Always add “advertisement” or “paid partnership” next to your link.",
+    "chiffres": "Your figures",
+    "clics": "Clicks",
+    "essais": "Sign-ups through your link",
+    "abonnes": "Active subscribers",
+    "enAttente": "Pending (30 days)",
+    "payables": "Payable",
+    "versees": "Paid",
+    "aucun": "0",
+    "versements": "Payouts",
+    "versementLigne": "{mois}: {montant}, {paye, select, oui {paid} other {being prepared}}",
+    "releve": "Monthly statement (PDF)",
+    "mois": "Month",
+    "telecharger": "Download",
+    "releveTitre": "Commissions {mois}",
+    "releveLigne": "{date} · base excl. tax {base} · {taux}% · {montant} · {statut, select, EN_ATTENTE {pending} PAYABLE {payable} VERSEE {paid} ANNULEE {cancelled} other {}}",
+    "releveVide": "No commissions this month.",
+    "releveTotal": "Total: {montant}",
+    "releveMention": "Information statement, without any personal data about subscribers. It is not an invoice."
+  },
+  "admin": {
+    "titre": "Admin: affiliates",
+    "candidats": "Affiliates",
+    "valider": "Approve",
+    "refuser": "Decline",
+    "suspendre": "Suspend",
+    "raison": "Written reason",
+    "bloques": "Blocked attachments (checks)",
+    "garder": "Keep",
+    "rejeter": "Reject",
+    "versements": "Payouts to make",
+    "preparer": "Prepare this month’s payouts",
+    "mois": "Month (YYYY-MM)",
+    "exporter": "Export list (CSV)",
+    "marquerPaye": "Mark as paid",
+    "reference": "Transfer reference",
+    "ligneAffilie": "{nom} · {code} · {statut} · {site}",
+    "ligneVersement": "{nom} · {mois} · {montant}",
+    "aucun": "Nothing yet."
   }
 }

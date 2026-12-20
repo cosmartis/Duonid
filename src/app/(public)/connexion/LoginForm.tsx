@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { ActionForm, Submit } from "@/components/ActionForm";
 import { askCodeAction, verifyCodeAction } from "@/server/actions/auth";
 
-export function LoginForm() {
+export function LoginForm({ aff = null }: { aff?: string | null }) {
   const t = useTranslations("connexion");
   const [email, setEmail] = useState<string | null>(null);
 
@@ -31,6 +31,7 @@ export function LoginForm() {
       <p role="status">{t("codeEnvoye", { email })}</p>
       <ActionForm action={verifyCodeAction}>
         <input type="hidden" name="email" value={email} />
+        {aff ? <input type="hidden" name="aff" value={aff} /> : null}
         <label>
           {t("code")}
           <input

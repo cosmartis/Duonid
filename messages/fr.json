@@ -144,7 +144,9 @@
     "fermerAutres": "Fermer toutes les autres sessions",
     "deconnexion": "Me déconnecter",
     "enregistre": "Enregistré.",
-    "enregistrer": "Enregistrer"
+    "enregistrer": "Enregistrer",
+    "affiliation": "Programme d’affiliation",
+    "admin": "Administration"
   },
   "erreurs": {
     "invalide": "Vérifie ce champ.",
@@ -205,6 +207,10 @@
       "tropDePages": "20 pages au plus par document.",
       "quota": "L’espace des papiers de la famille est plein.",
       "pasProprietaire": "Seul le parent qui a ajouté ce document peut le modifier."
+    },
+    "affiliation": {
+      "dejaCandidat": "Tu as déjà proposé ta candidature.",
+      "raison": "Écris la raison de cette décision."
     }
   },
   "email": {
@@ -717,5 +723,85 @@
       "invalide": "Ce lien n’est plus valable. Demande un nouveau lien à la personne qui te l’a envoyé.",
       "erreurCode": "Ce code ne correspond pas."
     }
+  },
+  "affiliation": {
+    "titre": "Affiliation",
+    "intro": "Tu recommandes l’application sur ton blog, ta chaîne ou ton association ? Tu touches {taux} % du montant hors taxes de chaque paiement des abonnés venus par ton lien, tant qu’ils restent abonnés.",
+    "pasOuvert": "Le programme d’affiliation n’est pas encore ouvert dans ton pays.",
+    "candidature": "Proposer ma candidature",
+    "nomPublic": "Nom public (blog, chaîne, association)",
+    "statutEntreprise": "Statut",
+    "statuts": {
+      "micro_entreprise": "Micro-entreprise",
+      "societe": "Société",
+      "association": "Association"
+    },
+    "numeroEntreprise": "Numéro d’entreprise (SIRET ou équivalent)",
+    "site": "Adresse de ton site ou de ta chaîne",
+    "titulaire": "Titulaire du compte",
+    "iban": "IBAN",
+    "ibanAide": "Il est chiffré et ne sert qu’à te verser tes commissions.",
+    "pasAvocat": "Je ne suis ni avocat ni médiateur familial.",
+    "accepteConditions": "J’accepte les conditions du programme (version {version}).",
+    "envoyer": "Envoyer ma candidature",
+    "conditionsTitre": "Conditions du programme (brouillon, à relire par un juriste)",
+    "conditions": {
+      "c1": "Commission de {taux} % du montant hors taxes réellement encaissé, sur chaque paiement de l’abonné, tant qu’il reste abonné.",
+      "c2": "Le dernier lien d’affilié suivi dans les 30 jours avant le premier paiement est retenu. L’abonné est rattaché une fois pour toutes.",
+      "c3": "Une commission devient payable 30 jours après le paiement. Un remboursement ou une contestation l’annule, ou la retire du versement suivant.",
+      "c4": "Versement une fois par mois, à partir de 50 €.",
+      "c5": "Interdit : te recommander toi-même ou ta famille, acheter de la publicité sur le nom de l’application, publier sans la mention « publicité » ou « collaboration commerciale », promettre un résultat juridique, envoyer du spam.",
+      "c6": "Les avocats et médiateurs familiaux ne sont pas acceptés comme affiliés rémunérés.",
+      "c7": "Même carte, même appareil, même adresse IP ou même e-mail que l’affilié : blocage et vérification manuelle. Une suspension annule les commissions non versées, avec une raison écrite."
+    },
+    "etat": {
+      "CANDIDAT": "Candidature reçue. Tu recevras une réponse après vérification.",
+      "VALIDE": "Tu es affilié.",
+      "REFUSE": "Candidature refusée : {raison}",
+      "SUSPENDU": "Compte suspendu : {raison}"
+    },
+    "tonLien": "Ton lien",
+    "tonCode": "Ton code : {code}",
+    "copier": "Copier le lien",
+    "copie": "Lien copié",
+    "mention": "Indique toujours « publicité » ou « collaboration commerciale » près de ton lien.",
+    "chiffres": "Tes chiffres",
+    "clics": "Clics",
+    "essais": "Inscriptions par ton lien",
+    "abonnes": "Abonnés actifs",
+    "enAttente": "En attente (30 jours)",
+    "payables": "Payables",
+    "versees": "Versées",
+    "aucun": "0",
+    "versements": "Versements",
+    "versementLigne": "{mois} : {montant}, {paye, select, oui {versé} other {en préparation}}",
+    "releve": "Relevé mensuel en PDF",
+    "mois": "Mois",
+    "telecharger": "Télécharger",
+    "releveTitre": "Commissions {mois}",
+    "releveLigne": "{date} · base hors taxes {base} · {taux} % · {montant} · {statut, select, EN_ATTENTE {en attente} PAYABLE {payable} VERSEE {versée} ANNULEE {annulée} other {}}",
+    "releveVide": "Aucune commission ce mois-ci.",
+    "releveTotal": "Total : {montant}",
+    "releveMention": "Relevé informatif, sans donnée personnelle des abonnés. Il ne remplace pas une facture."
+  },
+  "admin": {
+    "titre": "Administration : affiliés",
+    "candidats": "Affiliés",
+    "valider": "Valider",
+    "refuser": "Refuser",
+    "suspendre": "Suspendre",
+    "raison": "Raison écrite",
+    "bloques": "Rattachements bloqués (contrôle)",
+    "garder": "Garder",
+    "rejeter": "Rejeter",
+    "versements": "Versements à payer",
+    "preparer": "Préparer les versements du mois",
+    "mois": "Mois (AAAA-MM)",
+    "exporter": "Exporter la liste (CSV)",
+    "marquerPaye": "Marquer payé",
+    "reference": "Référence du virement",
+    "ligneAffilie": "{nom} · {code} · {statut} · {site}",
+    "ligneVersement": "{nom} · {mois} · {montant}",
+    "aucun": "Rien pour l’instant."
   }
 }

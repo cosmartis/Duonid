@@ -9,6 +9,7 @@
  * - un changement de formule commence à la fin de la période payée : jamais de double paiement ;
  * - sans abonnement, les deux parents gardent la lecture et l'export.
  */
+import { commissionPaiement, corrigerCommission } from "../affiliation";
 import type { FormuleAbonnement, Prisma, PrismaClient } from "../../generated/prisma/client";
 import { ajouterPeriode, type EvenementPaiement, type Intervalle, type Paiement } from "../paiement";
 import { planifierEnvoiMessage } from "../../worker/envois";
@@ -81,6 +82,16 @@ export async function traiterEvenement(db: PrismaClient, paiement: Paiement, e: 
     const deja = await tx.evenementPaiement.findUnique({ where: { id: e.id } });
     if (deja) return false;
     await tx.evenementPaiement.create({ data: { id: e.id, type: e.type } });
+    if (e.type === "rembourse") {
+      // Une nouvelle ligne : le paiement d'origine n'est jamais réécrit.
+      const p = e.paiementReference ? await tx.paiementAbonnement.findUnique({ where: { reference: e.paiementReference } }) : null;
+      if (!p || (await tx.remboursementAbonnement.findUnique({ where: { reference: e.reference } }))) return false;
+      await tx.remboursementAbonnement.create({ data: { paiementId: p.id, reference: e.reference, montant: e.montant, motif: e.motif } });
+      const a = await tx.abonnement.findUniqueOrThrow({ where: { id: p.abonnementId } });
+      await journal(tx, a.groupId, null, "abonnement.rembourse", { abonnement: a.id, montant: e.montant, motif: e.motif });
+      await corrigerCommission(tx, p.id, { reference: e.reference, montant: e.montant }, now);
+      return true;
+    }
     const a = await trouver(tx, e);
     if (!a) return false;
 
@@ -92,9 +103,10 @@ export async function traiterEvenement(db: PrismaClient, paiement: Paiement, e: 
       case "paye": {
         const existe = await tx.paiementAbonnement.findUnique({ where: { reference: e.reference } });
         if (existe) return false;
-        await tx.paiementAbonnement.create({
-          data: { abonnementId: a.id, montant: e.montant, devise: e.devise, reference: e.reference, periodeDebut: e.debut, periodeFin: e.fin },
+        const pa = await tx.paiementAbonnement.create({
+          data: { abonnementId: a.id, montant: e.montant, taxe: e.taxe, devise: e.devise, reference: e.reference, periodeDebut: e.debut, periodeFin: e.fin },
         });
+        await commissionPaiement(tx, pa.id, now);
         const premier = a.statut !== "ACTIF";
         await tx.abonnement.update({
           where: { id: a.id },
@@ -208,7 +220,7 @@ export async function appliquerEcheances(db: PrismaClient, paiement: Paiement, n
     } else if (a.fournisseur === "factice" && a.finPeriode) {
       const fin = ajouterPeriode(a.finPeriode, intervalleDe(a.formule));
       const ref = `factice-${a.id}-${a.finPeriode.toISOString()}`;
-      if (await traiterEvenement(db, paiement, { id: ref, type: "paye", abonnementId: a.id, fournisseurId: null, reference: ref, montant: a.montant, devise: a.devise, debut: a.finPeriode, fin }, now)) n++;
+      if (await traiterEvenement(db, paiement, { id: ref, type: "paye", abonnementId: a.id, fournisseurId: null, reference: ref, montant: a.montant, taxe: 0, devise: a.devise, debut: a.finPeriode, fin }, now)) n++;
     }
   }
   const programmes = await db.abonnement.findMany({ where: { statut: "PROGRAMME", fournisseur: "factice", debutPrevu: { lte: now }, ...g } });
@@ -216,7 +228,7 @@ export async function appliquerEcheances(db: PrismaClient, paiement: Paiement, n
     const debut = a.debutPrevu!;
     const ref = `factice-${a.id}-${debut.toISOString()}`;
     const fin = ajouterPeriode(debut, intervalleDe(a.formule));
-    if (await traiterEvenement(db, paiement, { id: ref, type: "paye", abonnementId: a.id, fournisseurId: null, reference: ref, montant: a.montant, devise: a.devise, debut, fin }, now)) n++;
+    if (await traiterEvenement(db, paiement, { id: ref, type: "paye", abonnementId: a.id, fournisseurId: null, reference: ref, montant: a.montant, taxe: 0, devise: a.devise, debut, fin }, now)) n++;
   }
   return n;
 }
