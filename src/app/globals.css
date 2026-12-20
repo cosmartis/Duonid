@@ -675,3 +675,8 @@ h4 {
 .say input { flex: 1; min-width: 0; min-height: 52px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--card); padding: 8px 13px; font-size: 16px; }
 .say .go { flex: none; }
 .lnk { display: grid; gap: 4px; background: var(--card); border-radius: 12px; padding: 12px 14px; overflow-wrap: anywhere; }
+
+/* Installation, hors connexion */
+.horsligne { display: none; }
+html[data-hors-ligne] .horsligne { display: block; position: sticky; inset-block-start: 0; z-index: 20; margin: 0; padding: 10px 16px; background: var(--card); border-block-end: 1px solid var(--line); font-size: 14px; }
+.etapes { margin: 0; padding-inline-start: 22px; display: grid; gap: 6px; }

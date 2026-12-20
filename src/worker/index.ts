@@ -19,6 +19,7 @@ import { paiementDepuisEnv } from "../lib/paiement";
 import { emailPreavis } from "../lib/email/modeles";
 import { getPays } from "../lib/pays";
 import { expediteurDepuisEnv } from "../lib/email";
+import { pushDepuisEnv } from "../lib/push";
 
 const DATABASE_URL = process.env.DATABASE_URL;
 if (!DATABASE_URL) throw new Error("DATABASE_URL manquante");
@@ -64,14 +65,15 @@ async function main() {
   });
   await boss.send(QUEUES.vacances, {}, { singletonKey: "demarrage" });
 
-  // E-mails des demandes : chaque minute, heures calmes et rappels déjà calculés à la planification.
+  // Notifications des demandes (push si l'appli est installée, sinon e-mail) : chaque minute, heures calmes et rappels déjà calculés à la planification.
   const sender = expediteurDepuisEnv();
+  const push = pushDepuisEnv();
   const cfg = { appUrl: process.env.APP_URL ?? "", appName: process.env.APP_NAME ?? "" };
   if (!cfg.appUrl || !cfg.appName) throw new Error("APP_URL et APP_NAME sont nécessaires au worker");
   await boss.createQueue(QUEUES.envois);
   await boss.schedule(QUEUES.envois, "* * * * *");
   await boss.work(QUEUES.envois, async () => {
-    const n = await traiterEnvois(db, sender, cfg);
+    const n = await traiterEnvois(db, sender, cfg, new Date(), undefined, push);
     if (n) console.log("envois", JSON.stringify({ partis: n }));
     // Positions : effacées dans la minute qui suit l'arrêt, l'heure écoulée ou la fermeture de la page.
     const positions = await effacerPositions(db);

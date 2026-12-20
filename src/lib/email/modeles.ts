@@ -11,7 +11,7 @@ import type frMessages from "../../../messages/fr.json";
 
 type Msgs = typeof frMessages;
 
-export function traducteur<N extends "lien" | "email" | "partage" | "arret" | "planning" | "infos" | "releve" | "documents" | "affiliation">(locale: string, namespace: N) {
+export function traducteur<N extends "lien" | "email" | "partage" | "arret" | "planning" | "infos" | "releve" | "documents" | "affiliation" | "agenda">(locale: string, namespace: N) {
   return createTranslator({ locale, messages: getMessages(locale) as Msgs, namespace });
 }
 

@@ -18,6 +18,8 @@ import * as assistant from "@/server/assistant";
 import * as documents from "@/server/documents";
 import * as affiliation from "@/server/affiliation";
 import * as paiementParents from "@/server/paiement-parents";
+import * as agenda from "@/server/agenda";
+import * as push from "@/server/push";
 import { addDays, civilDateInZone } from "@/lib/dates";
 import type { SessionUser } from "@/server/auth";
 import { makeFamily, signIn, uniqueEmail } from "../support/helpers";
@@ -197,10 +199,17 @@ const GUARDED: Record<string, { call: Call; procheDenied: boolean }> = {
   removeProche: { call: (a) => famille.removeProche(a, ctx.procheMemberId), procheDenied: true },
   getGroupPlanningHeader: { call: (a) => famille.getGroupPlanningHeader(a, ctx.groupId), procheDenied: false },
   revokeSession: { call: (a) => auth.revokeSession(a, (ctx.parent as SessionUser).sessionId), procheDenied: true },
+  creerLienAgenda: { call: (a) => agenda.creerLienAgenda(a, ctx.groupId), procheDenied: true },
+  revoquerLienAgenda: { call: (a) => agenda.revoquerLienAgenda(a, ctx.groupId), procheDenied: true },
+  etatLienAgenda: { call: (a) => agenda.etatLienAgenda(a, ctx.groupId), procheDenied: true },
 };
 
 /** Fonctions qui n'agissent que sur la personne elle-même (aucun identifiant de ressource en entrée). */
 const SELF_ONLY = new Set([
+  // Notifications : chaque utilisateur ne gère que ses appareils (tests dans installation.test.ts).
+  "abonnerPush",
+  "desabonnerPush",
+  "nombreAppareilsPush",
   "actualiserCompteReception",
   "candidater",
   "getEspaceAffilie",
@@ -224,6 +233,10 @@ const SELF_ONLY = new Set([
 ]);
 /** Fonctions publiques par nature (avant connexion) ou utilitaires sans donnée. */
 const PUBLIC = new Set([
+  // Agenda : l'accès est donné par le jeton haché et révocable (tests dans installation.test.ts).
+  "agendaIcs",
+  "getPush",
+  "clePubliquePush",
   // Webhook Connect : signature du fournisseur vérifiée avant (tests dans paiement-parents.test.ts).
   "traiterEvenementConnect",
   "getPaiementParentsFournisseur",
@@ -301,7 +314,7 @@ describe("accès interdit", () => {
   });
 
   it("chaque fonction serveur exportée a son test d'accès", () => {
-    const exported = [...Object.entries(famille), ...Object.entries(auth), ...Object.entries(planning), ...Object.entries(liens), ...Object.entries(enfants), ...Object.entries(argent), ...Object.entries(releve), ...Object.entries(abonnement), ...Object.entries(position), ...Object.entries(assistant), ...Object.entries(documents), ...Object.entries(affiliation), ...Object.entries(paiementParents)]
+    const exported = [...Object.entries(famille), ...Object.entries(auth), ...Object.entries(planning), ...Object.entries(liens), ...Object.entries(enfants), ...Object.entries(argent), ...Object.entries(releve), ...Object.entries(abonnement), ...Object.entries(position), ...Object.entries(assistant), ...Object.entries(documents), ...Object.entries(affiliation), ...Object.entries(paiementParents), ...Object.entries(agenda), ...Object.entries(push)]
       .filter(([, v]) => typeof v === "function")
       .map(([k]) => k);
     const missing = exported.filter((k) => !(k in GUARDED) && !SELF_ONLY.has(k) && !PUBLIC.has(k));

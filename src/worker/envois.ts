@@ -8,7 +8,8 @@ import { hashSecret, randomToken } from "../lib/secret";
 import { civilDateInZone } from "../lib/dates";
 import { prochainCreneau, rappelLendemain } from "../lib/dates/heures";
 import type { EmailSender } from "../lib/email";
-import { decrireDemande, emailDemande, emailMessage, texteMessage } from "../lib/email/modeles";
+import type { NotificationPush, PushSender } from "../lib/push";
+import { decrireDemande, emailDemande, emailMessage, texteMessage, traducteur } from "../lib/email/modeles";
 import { FALLBACK_LOCALE } from "../i18n/locales";
 
 type Db = PrismaClient | Prisma.TransactionClient;
@@ -120,7 +121,30 @@ export interface ConfigEnvoi {
   appName: string;
 }
 
-/** Traite les envois arrivés à échéance. Retourne le nombre d'e-mails partis. */
+/**
+ * Canal : push si l'appli est installée (au moins un appareil abonné l'a reçu), sinon e-mail.
+ * Les abonnements refusés par le service de push sont supprimés.
+ */
+async function essayerPush(db: Db, push: PushSender | null | undefined, userId: string | null, n: NotificationPush): Promise<boolean> {
+  if (!push || !userId) return false;
+  const abonnements = await db.pushAbonnement.findMany({ where: { userId } });
+  let recu = false;
+  for (const a of abonnements) {
+    try {
+      const r = await push.envoyer(a, n);
+      if (r === "expire") await db.pushAbonnement.delete({ where: { id: a.id } }).catch(() => undefined);
+      else {
+        recu = true;
+        await db.pushAbonnement.update({ where: { id: a.id }, data: { dernierLe: new Date() } });
+      }
+    } catch {
+      console.error("push_echec", JSON.stringify({ abonnement: a.id }));
+    }
+  }
+  return recu;
+}
+
+/** Traite les envois arrivés à échéance. Retourne le nombre de notifications parties (push ou e-mail). */
 export async function traiterEnvois(
   db: PrismaClient,
   sender: EmailSender,
@@ -128,6 +152,7 @@ export async function traiterEnvois(
   now = new Date(),
   /** Pour les tests : limiter à un groupe. */
   groupId?: string,
+  push?: PushSender | null,
 ): Promise<number> {
   const dus = await db.envoi.findMany({
     where: {
@@ -159,20 +184,26 @@ export async function traiterEnvois(
         continue;
       }
       const auteur = await infosDestinataire(db, m.auteurId);
+      const texte = texteMessage(dest.locale, m.type, m.payload as Record<string, unknown>, auteur.nom);
+      if (await essayerPush(db, push, dest.member.userId, { titre: cfg.appName, texte, url: "/", tag: m.id })) {
+        await db.envoi.update({ where: { id: e.id }, data: { envoyeLe: new Date(), canal: "push" } });
+        partis += 1;
+        continue;
+      }
       try {
         await sender.send(
           emailMessage({
             locale: dest.locale,
             to: e.email,
             auteur: auteur.nom,
-            texte: texteMessage(dest.locale, m.type, m.payload as Record<string, unknown>, auteur.nom),
+            texte,
             url: `${cfg.appUrl}/`,
             stop: `${cfg.appUrl}/arret/${jetonArret(e.id)}`,
             app: cfg.appName,
             idempotencyKey: e.id,
           }),
         );
-        await db.envoi.update({ where: { id: e.id }, data: { envoyeLe: new Date() } });
+        await db.envoi.update({ where: { id: e.id }, data: { envoyeLe: new Date(), canal: "email" } });
         partis += 1;
       } catch {
         await echec(db, e, now);
@@ -186,6 +217,15 @@ export async function traiterEnvois(
       continue;
     }
     const auteur = await infosDestinataire(db, d.proposeeParId);
+    const quoi = decrireDemande(dest.locale, d, e.memberId, auteur.nom);
+    const tm = traducteur(dest.locale, "email");
+    const titre = e.type === "demande" ? tm("demandeSujet", { auteur: auteur.nom }) : tm("rappelSujet", { auteur: auteur.nom });
+    // Avec un compte et l'appli installée, la réponse se fait dans l'appli : pas de lien à créer.
+    if (await essayerPush(db, push, dest.member.userId, { titre, texte: quoi, url: "/planning", tag: d.id, urgent: concerneAujourdhui(d, civilDateInZone(now, dest.member.group.timeZone)) })) {
+      await db.envoi.update({ where: { id: e.id }, data: { envoyeLe: new Date(), canal: "push" } });
+      partis += 1;
+      continue;
+    }
     const token = randomToken();
     const lien = await db.reponseLien.create({
       data: {
@@ -204,14 +244,14 @@ export async function traiterEnvois(
           to: e.email,
           type: e.type as "demande" | "rappel" | "relance",
           auteur: auteur.nom,
-          quoi: decrireDemande(dest.locale, d, e.memberId, auteur.nom),
+          quoi,
           url: `${cfg.appUrl}/r/${token}`,
           stop: `${cfg.appUrl}/arret/${jetonArret(e.id)}`,
           app: cfg.appName,
           idempotencyKey: e.id,
         }),
       );
-      await db.envoi.update({ where: { id: e.id }, data: { envoyeLe: new Date() } });
+      await db.envoi.update({ where: { id: e.id }, data: { envoyeLe: new Date(), canal: "email" } });
       partis += 1;
     } catch {
       await db.reponseLien.update({ where: { id: lien.id }, data: { revokedAt: now } });

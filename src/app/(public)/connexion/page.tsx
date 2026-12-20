@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/server/session";
 import { LoginForm } from "./LoginForm";
 import { Logo } from "@/components/Brand";
+import { ViderPagesEnregistrees } from "@/components/pwa/Pwa";
 
 export default async function ConnexionPage({ searchParams }: PageProps<"/connexion">) {
   const sp = await searchParams;
@@ -9,6 +10,7 @@ export default async function ConnexionPage({ searchParams }: PageProps<"/connex
   if (await getCurrentUser()) redirect("/");
   return (
     <main className="center">
+      <ViderPagesEnregistrees />
       <Logo />
       <LoginForm aff={aff} />
     </main>
