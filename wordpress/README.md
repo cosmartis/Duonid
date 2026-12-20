@@ -13,7 +13,7 @@ Fabriquer les .zip : `sh wordpress/construire-zips.sh` (ils arrivent dans `wordp
 
 1. **Extension** : WordPress › Extensions › Ajouter › Téléverser › `duonid-extension.zip` › Installer › Activer.
 2. **Thème** : Apparence › Thèmes › Ajouter › Téléverser › `duonid-theme.zip` › Installer › Activer.
-3. **Réglages** : Réglages › DuoNid. Remplis l'adresse de l'application (ex. `https://app.duonid.com`). Le reste est déjà prêt (français, prix France 7 € / 65 €, essai 14 jours).
+3. **Réglages** : Réglages › DuoNid. Remplis l'adresse de l'application (ex. `https://app.duonid.com`). Mets `support@duonid.com` dans « E-mail qui reçoit le formulaire de contact ». Le reste est déjà prêt (français, prix France 7 € / 65 €, essai 14 jours).
 4. **Pages** : même écran, en bas, « Créer les pages » avec Français. Les pages, le favicon « D » et les adresses lisibles sont créés.
 5. **Vérifier** : ouvre `https://ton-domaine/` : tu arrives sur `/fr/`.
 
@@ -31,7 +31,7 @@ Plus tard :
 
 ## Ce qui reste à faire avant l'ouverture
 
-- Pages légales (mentions, confidentialité, CGV, cookies) : **brouillons à faire relire par un professionnel**. Il manque le SIREN, le n° de TVA, le médiateur de la consommation et les délais à valider (marqués entre crochets).
+- Pages légales (mentions, confidentialité, CGV, cookies) : **brouillons à faire relire par un professionnel**. Il manque la mention de TVA, le médiateur de la consommation et les délais à valider (marqués entre crochets).
 - Remplacer l'écran d'exemple de l'accueil par une vraie capture de l'application quand elle existe.
 - Les événements de l'application (inscription, famille créée, première demande, première réponse, abonnement payé) partent de l'application, pas de WordPress, sans donnée personnelle.
 

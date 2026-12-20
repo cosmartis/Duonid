@@ -378,8 +378,8 @@ function duonid_pages_par_defaut( $l ) {
 		'contenu' =>
 			duonid_b_brouillon_juridique()
 			. duonid_b_h( 'Éditeur du site', 2 )
-			. duonid_b_p( 'Le site et l’application DuoNid sont édités par la société COSMARTIS, SASU au capital de 1 000 €, immatriculée au RCS de Valenciennes sous le numéro [SIREN à compléter], dont le siège est situé 21 rue Taffin, 59970 Fresnes-sur-Escaut, France.' )
-			. duonid_b_p( 'Numéro de TVA intracommunautaire : [à compléter].<br>Directeur de la publication : Hamid Dibarh, président.<br>Contact : contact@cosmartis.com, ou la page Contact.' )
+			. duonid_b_p( 'Le site et l’application DuoNid sont édités par Hamid Dibarh, entrepreneur individuel (EI), nom commercial COSMARTIS, SIRET 802 301 317 00029, 21 rue Taffin, 59970 Fresnes-sur-Escaut, France.' )
+			. duonid_b_p( 'TVA : [numéro de TVA intracommunautaire, ou mention « TVA non applicable, art. 293 B du CGI » si franchise en base, à compléter].<br>Directeur de la publication : Hamid Dibarh.<br>Contact : support@duonid.com, ou la page Contact.' )
 			. duonid_b_h( 'Hébergement', 2 )
 			. duonid_b_p( 'Hostinger International Ltd., 61 Lordou Vironos Street, 6023 Larnaca, Chypre.' )
 			. duonid_b_h( 'Propriété intellectuelle', 2 )
@@ -397,7 +397,7 @@ function duonid_pages_par_defaut( $l ) {
 			duonid_b_brouillon_juridique()
 			. duonid_b_p( 'Cette page concerne le site public. L’application a sa propre politique de confidentialité, présentée à l’inscription.' )
 			. duonid_b_h( 'Responsable du traitement', 2 )
-			. duonid_b_p( 'COSMARTIS, SASU, 21 rue Taffin, 59970 Fresnes-sur-Escaut, France. Contact : contact@cosmartis.com.' )
+			. duonid_b_p( 'Hamid Dibarh, entrepreneur individuel (EI), nom commercial COSMARTIS, SIRET 802 301 317 00029, 21 rue Taffin, 59970 Fresnes-sur-Escaut, France. Contact : support@duonid.com.' )
 			. duonid_b_h( 'Données collectées sur ce site', 2 )
 			. duonid_b_liste(
 				array(
@@ -420,7 +420,7 @@ function duonid_pages_par_defaut( $l ) {
 		'contenu' =>
 			duonid_b_brouillon_juridique()
 			. duonid_b_h( '1. Qui vend', 2 )
-			. duonid_b_p( 'Le service DuoNid est vendu par la société COSMARTIS, SASU au capital de 1 000 €, RCS de Valenciennes [SIREN à compléter], 21 rue Taffin, 59970 Fresnes-sur-Escaut, France. Contact : contact@cosmartis.com.' )
+			. duonid_b_p( 'Le service DuoNid est vendu par Hamid Dibarh, entrepreneur individuel (EI), nom commercial COSMARTIS, SIRET 802 301 317 00029, 21 rue Taffin, 59970 Fresnes-sur-Escaut, France. Contact : support@duonid.com.' )
 			. duonid_b_p( 'Ces conditions s’appliquent à tout abonnement souscrit par un particulier. La version acceptée lors de la souscription est conservée avec sa date.' )
 			. duonid_b_h( '2. Le service', 2 )
 			. duonid_b_p( 'DuoNid est une application web qui aide deux parents séparés à organiser la garde des enfants : planning, échanges de jours, dépenses, informations utiles. L’autre parent peut répondre depuis un simple lien, sans obligation d’installer l’application. DuoNid ne donne pas de conseil juridique.' )
@@ -435,7 +435,7 @@ function duonid_pages_par_defaut( $l ) {
 			. duonid_b_p( 'L’abonnement mensuel se renouvelle chaque mois, l’abonnement annuel chaque année. Avant chaque renouvellement annuel, tu reçois un e-mail avec la date, le montant et un lien pour arrêter, [entre trois mois et un mois avant l’échéance, délai à faire valider].' )
 			. duonid_b_p( 'Tu peux passer du mensuel à l’annuel à tout moment ; le montant exact s’affiche avant ta validation.' )
 			. duonid_b_h( '7. Remboursement sous 14 jours', 2 )
-			. duonid_b_p( 'Tu disposes de 14 jours à compter de ton premier paiement (mensuel ou annuel) pour demander son remboursement intégral, sans avoir à te justifier. Il suffit d’écrire à contact@cosmartis.com ou d’utiliser la page Contact, en indiquant l’e-mail de ton compte.' )
+			. duonid_b_p( 'Tu disposes de 14 jours à compter de ton premier paiement (mensuel ou annuel) pour demander son remboursement intégral, sans avoir à te justifier. Il suffit d’écrire à support@duonid.com ou d’utiliser la page Contact, en indiquant l’e-mail de ton compte.' )
 			. duonid_b_p( 'Le remboursement est fait sur le moyen de paiement utilisé, au plus tard 14 jours après la réception de ta demande. L’abonnement s’arrête alors, et vos données restent consultables et exportables.' )
 			. duonid_b_p( 'Ce droit couvre aussi le droit de rétractation prévu par le Code de la consommation pour les contrats conclus à distance. [Formulaire type de rétractation à ajouter si le juriste le demande.]' )
 			. duonid_b_h( '8. Résiliation', 2 )
