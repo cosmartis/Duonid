@@ -215,7 +215,8 @@
     "paiementParents": {
       "rienADevoir": "Tu ne dois rien pour l’instant.",
       "compteAutre": "L’autre parent n’a pas encore activé la réception des paiements."
-    }
+    },
+    "accesReserve": "L’appli est en test privé pour le moment. Laisse ton e-mail sur le site pour savoir quand elle ouvre."
   },
   "email": {
     "codeSujet": "Ton code {app} : {code}",

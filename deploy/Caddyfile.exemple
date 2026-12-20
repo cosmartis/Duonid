@@ -1,0 +1,15 @@
+# À utiliser SEULEMENT si le VPS n'a encore aucun proxy inverse (voir le rapport d'inspection).
+# Caddy obtient et renouvelle le certificat HTTPS tout seul.
+# Remplace app.example.com par l'adresse réelle (variable APP_URL).
+app.example.com {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3000
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+	# Le contrôle de santé reste accessible pour la surveillance ; tout le reste passe par l'appli.
+	log {
+		output discard
+	}
+}

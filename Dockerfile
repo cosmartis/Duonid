@@ -38,6 +38,16 @@ CMD ["node", "server.js"]
 
 FROM builder AS worker
 ENV NODE_ENV=production
+# Client PostgreSQL 16 (dépôt officiel PGDG) pour les sauvegardes : pg_dump doit être de la même version que la base.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates curl \
+ && install -d /usr/share/postgresql-common/pgdg \
+ && curl -fsSo /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc \
+ && . /etc/os-release \
+ && echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $VERSION_CODENAME-pgdg main" > /etc/apt/sources.list.d/pgdg.list \
+ && apt-get update \
+ && apt-get install -y --no-install-recommends postgresql-client-16 \
+ && rm -rf /var/lib/apt/lists/*
 RUN useradd --system --uid 1001 duonid
 USER duonid
 CMD ["node", "dist/worker.mjs"]
