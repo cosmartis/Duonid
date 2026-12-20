@@ -4,6 +4,7 @@ import { requireUser } from "@/server/session";
 import { getFamilyView } from "@/server/famille";
 import { getMesCouleurs, getPlanning, listDemandes, listVacances } from "@/server/planning";
 import { db } from "@/server/db";
+import { suiviDemandes } from "@/server/liens";
 import { addDays, civilDateInZone, formatCivil, parseCivil, startOfWeek } from "@/lib/dates";
 import { getPays, premierJour } from "@/lib/pays";
 import { Calendrier } from "@/components/planning/Calendrier";
@@ -41,8 +42,9 @@ export default async function PlanningPage({ searchParams }: PageProps<"/plannin
 
   const autre = plan.parents.find((p) => p.id !== plan.monId);
   const autreNom = estParent ? (g.otherParent?.displayName ?? "") : "";
-  const [demandes, vacances, avenir, rythme] = await Promise.all([
+  const [demandes, suivi, vacances, avenir, rythme] = await Promise.all([
     estParent ? listDemandes(user, g.id) : null,
+    estParent ? suiviDemandes(user, g.id) : {},
     listVacances(user, g.id),
     estParent ? getPlanning(user, g.id, addDays(auj, 1), addDays(auj, 120)) : null,
     db.planningDemande.findFirst({
@@ -148,7 +150,7 @@ export default async function PlanningPage({ searchParams }: PageProps<"/plannin
         </div>
       ) : null}
 
-      {demandes ? <Demandes data={demandes} autreNom={autreNom} /> : null}
+      {demandes ? <Demandes data={demandes} suivi={suivi} autreNom={autreNom} /> : null}
 
       <section>
         <h3>{t("vacances.titre")}</h3>

@@ -8,6 +8,8 @@ import { PgBoss } from "pg-boss";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../generated/prisma/client";
 import { rafraichirVacancesFrance } from "./vacances";
+import { traiterEnvois } from "./envois";
+import { expediteurDepuisEnv } from "../lib/email";
 
 const DATABASE_URL = process.env.DATABASE_URL;
 if (!DATABASE_URL) throw new Error("DATABASE_URL manquante");
@@ -15,17 +17,19 @@ if (!DATABASE_URL) throw new Error("DATABASE_URL manquante");
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: DATABASE_URL }) });
 const boss = new PgBoss({ connectionString: DATABASE_URL, schema: "pgboss" });
 
-export const QUEUES = { nettoyage: "nettoyage", vacances: "vacances" } as const;
+export const QUEUES = { nettoyage: "nettoyage", vacances: "vacances", envois: "envois" } as const;
 
 /** Efface les codes de connexion de plus d'un jour et les sessions expirées ou fermées depuis 30 jours. */
-export async function nettoyage(now = new Date()): Promise<{ codes: number; sessions: number }> {
+export async function nettoyage(now = new Date()): Promise<{ codes: number; sessions: number; appareils: number }> {
   const dayAgo = new Date(now.getTime() - 24 * 3600 * 1000);
   const monthAgo = new Date(now.getTime() - 30 * 24 * 3600 * 1000);
   const codes = await db.loginCode.deleteMany({ where: { createdAt: { lt: dayAgo } } });
   const sessions = await db.session.deleteMany({
     where: { OR: [{ expiresAt: { lt: now } }, { revokedAt: { lt: monthAgo } }] },
   });
-  return { codes: codes.count, sessions: sessions.count };
+  const codesLien = await db.codeLien.deleteMany({ where: { createdAt: { lt: dayAgo } } });
+  const appareils = await db.appareilReconnu.deleteMany({ where: { expiresAt: { lt: now } } });
+  return { codes: codes.count + codesLien.count, sessions: sessions.count, appareils: appareils.count };
 }
 
 async function main() {
@@ -45,6 +49,17 @@ async function main() {
     console.log("vacances", JSON.stringify({ periodes: n }));
   });
   await boss.send(QUEUES.vacances, {}, { singletonKey: "demarrage" });
+
+  // E-mails des demandes : chaque minute, heures calmes et rappels déjà calculés à la planification.
+  const sender = expediteurDepuisEnv();
+  const cfg = { appUrl: process.env.APP_URL ?? "", appName: process.env.APP_NAME ?? "" };
+  if (!cfg.appUrl || !cfg.appName) throw new Error("APP_URL et APP_NAME sont nécessaires au worker");
+  await boss.createQueue(QUEUES.envois);
+  await boss.schedule(QUEUES.envois, "* * * * *");
+  await boss.work(QUEUES.envois, async () => {
+    const n = await traiterEnvois(db, sender, cfg);
+    if (n) console.log("envois", JSON.stringify({ partis: n }));
+  });
   console.log("worker_pret");
 
   const stop = async () => {

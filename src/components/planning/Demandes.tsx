@@ -1,6 +1,8 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { formatCivil } from "@/lib/dates";
 import type { listDemandes } from "@/server/planning";
+import type { SuiviDemande } from "@/server/liens";
+import { PartageLien } from "./PartageLien";
 import { annulerAction, relancerAction, repondreAction } from "@/server/actions/planning";
 import { OneClick } from "@/app/(app)/famille/EditSheet";
 
@@ -41,10 +43,12 @@ async function Resume({ d }: { d: Vue }) {
 /** Demandes à traiter (Oui / Non), mes demandes (Relancer / Annuler) et l'historique récent. */
 export async function Demandes({
   data,
+  suivi = {},
   autreNom,
   historique = true,
 }: {
   data: Awaited<ReturnType<typeof listDemandes>>;
+  suivi?: Record<string, SuiviDemande>;
   autreNom: string;
   historique?: boolean;
 }) {
@@ -70,20 +74,32 @@ export async function Demandes({
       {deMoi.length ? (
         <section>
           <h3>{t("tesDemandes")}</h3>
-          {deMoi.map((d) => (
-            <div className="row" key={d.id}>
-              <Resume d={d} />
-              <span className="st">
-                {t("statut.PROPOSEE")}
-                {d.relances > 0 ? (
-                  <span className="soft">{t("rappelEnvoye")}</span>
-                ) : (
-                  <OneClick action={relancerAction} fields={{ demandeId: d.id }} label={t("relancer")} />
-                )}
-                <OneClick action={annulerAction} fields={{ demandeId: d.id }} label={t("annuler")} />
-              </span>
-            </div>
-          ))}
+          {deMoi.map((d) => {
+            const sv = suivi[d.id];
+            const etat = sv?.vu ? t("vu") : sv?.emailEnvoye ? t("emailEnvoye") : sv?.partage ? t("lienPartage") : t("statut.PROPOSEE");
+            return (
+              <div className="row suivi" key={d.id}>
+                <Resume d={d} />
+                <span className="st">
+                  <b>{etat}</b>
+                  {d.relances > 0 ? (
+                    <span className="soft">{t("rappelEnvoye")}</span>
+                  ) : (
+                    <OneClick action={relancerAction} fields={{ demandeId: d.id }} label={t("relancer")} />
+                  )}
+                  <OneClick action={annulerAction} fields={{ demandeId: d.id }} label={t("annuler")} />
+                </span>
+                {sv ? (
+                  <div className="partage">
+                    {sv.echec ? <p className="err">{t("echecEnvoi")}</p> : null}
+                    {sv.rappelPrevu ? <p className="soft">{t("rappelAuto")}</p> : null}
+                    {!sv.emailConnu ? <p className="soft">{t("sansEmail", { nom: autreNom })}</p> : null}
+                    <PartageLien demandeId={d.id} message={sv.message} />
+                  </div>
+                ) : null}
+              </div>
+            );
+          })}
         </section>
       ) : null}
       {historique ? (

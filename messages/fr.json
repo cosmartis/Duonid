@@ -173,11 +173,22 @@
     "reponsePropre": "C’est ta demande : seul l’autre parent peut y répondre.",
     "dejaRepondu": "Cette demande a déjà reçu une réponse.",
     "dejaRelance": "Tu as déjà relancé cette demande.",
-    "couleursIdentiques": "Choisis deux couleurs différentes."
+    "couleursIdentiques": "Choisis deux couleurs différentes.",
+    "emailDemandeur": "Cette adresse est celle du parent qui a fait la demande.",
+    "emailAutre": "Indique l’adresse déjà confirmée.",
+    "lienInvalide": "Ce lien n’est plus valable.",
+    "emailVerrouille": "L’autre parent a confirmé son e-mail : lui seul peut le changer.",
+    "tropDEnvois": "Trop d’envois aujourd’hui. Réessaie demain ou partage le lien toi-même."
   },
   "email": {
     "codeSujet": "Ton code {app} : {code}",
-    "codeCorps": "Bonjour,\n\nVoici ton code pour te connecter à {app} : {code}\n\nIl est valable 10 minutes. Si tu n’as rien demandé, ignore ce message.\n\nL’équipe {app}"
+    "codeCorps": "Bonjour,\n\nVoici ton code pour te connecter à {app} : {code}\n\nIl est valable 10 minutes. Si tu n’as rien demandé, ignore ce message.\n\nL’équipe {app}",
+    "demandeSujet": "{auteur} te demande ton accord",
+    "demandeCorps": "Bonjour,\n\n{auteur} utilise {app} pour organiser la garde des enfants et te demande ton accord :\n{quoi}\n\nRéponds en un geste : {url}\n\nTu ne veux plus recevoir d’e-mails de {app} ? {stop}",
+    "rappelSujet": "Rappel : {auteur} attend ta réponse",
+    "rappelCorps": "Bonjour,\n\n{auteur} attend toujours ta réponse :\n{quoi}\n\nRéponds en un geste : {url}\n\nTu ne veux plus recevoir d’e-mails de {app} ? {stop}",
+    "codeLienSujet": "Ton code {app} : {code}",
+    "codeLienCorps": "Ton code pour confirmer ton e-mail : {code}\n\nIl est valable 10 minutes. Si tu n’as rien demandé, ignore ce message."
   },
   "planning": {
     "titre": "Planning",
@@ -280,7 +291,15 @@
       "periode": "{libelle, select, vide {Période} other {{libelle}}} du {de} au {a}",
       "periodeEntiere": "Entière, {moi, select, oui {chez toi} other {chez {nom}}}.",
       "periodeMoitie": "Partagée en deux, on commence {moi, select, oui {chez toi} other {chez {nom}}}. Relais le {relais}.",
-      "aucune": "Aucun échange pour l’instant."
+      "aucune": "Aucun échange pour l’instant.",
+      "lienPartage": "Lien partagé",
+      "emailEnvoye": "E-mail envoyé",
+      "vu": "Vu",
+      "echecEnvoi": "L’e-mail n’a pas pu partir. Partage le lien toi-même.",
+      "rappelAuto": "Rappel automatique demain à 18 h",
+      "partagerLien": "Partager le lien",
+      "lienCopie": "Lien copié. Colle-le dans un message.",
+      "sansEmail": "Sans e-mail de {nom}, pas de rappel automatique : partage le lien toi-même."
     },
     "rythmeAVenir": "À partir du {date} : {rythme}."
   },
@@ -299,5 +318,42 @@
       "menthe": "Menthe",
       "perle": "Perle"
     }
+  },
+  "lien": {
+    "titre": "{auteur} te demande ton accord",
+    "quiEcrit": "{auteur} utilise {app} pour organiser la garde. Pas besoin d’installer l’application pour répondre.",
+    "echange": "Les enfants seraient {moi, select, oui {chez toi} other {chez {auteur}}} la nuit du {date}.",
+    "rythme": "Nouveau rythme à partir du {date} : {rythme}. On commence {moi, select, oui {chez toi} other {chez {auteur}}}.",
+    "periodeEntiere": "{libelle, select, vide {Période} other {{libelle}}} du {de} au {a}, entièrement {moi, select, oui {chez toi} other {chez {auteur}}}.",
+    "periodeMoitie": "{libelle, select, vide {Période} other {{libelle}}} du {de} au {a}, partagée en deux : d’abord {moi, select, oui {chez toi} other {chez {auteur}}}, relais le {relais}.",
+    "oui": "Oui, d’accord",
+    "non": "Non",
+    "dejaRepondu": "Cette demande a déjà reçu une réponse.",
+    "annulee": "Cette demande a été annulée.",
+    "invalide": "Ce lien n’est plus valable. Demande à l’autre parent de te le renvoyer.",
+    "propre": "C’est ta demande : seul l’autre parent peut y répondre.",
+    "verifierTitre": "Confirme ton e-mail",
+    "verifierTexte": "Une seule fois. Ensuite, {auteur} ne pourra jamais répondre à ta place, et tu répondras en un geste.",
+    "email": "Ton e-mail",
+    "recevoirCode": "Recevoir un code",
+    "codeEnvoye": "Code envoyé. Regarde ta boîte e-mail.",
+    "code": "Code à 6 chiffres",
+    "confirmer": "Confirmer",
+    "espace": "Voir tout mon espace",
+    "langue": "Langue",
+    "changerLangue": "Changer",
+    "reponduOui": "C’est noté : tu as répondu oui. {auteur} voit ta réponse.",
+    "reponduNon": "C’est noté : tu as répondu non. {auteur} voit ta réponse."
+  },
+  "partage": {
+    "message": "{auteur} te demande ton accord sur {app} : {quoi} Réponds en un geste : {url}",
+    "titre": "{app}"
+  },
+  "arret": {
+    "titre": "Arrêter les e-mails",
+    "texte": "Tu ne recevras plus aucun e-mail de {app} à cette adresse. Tu pourras toujours répondre depuis un lien partagé.",
+    "bouton": "Arrêter tous les e-mails",
+    "fait": "C’est fait. Plus aucun e-mail ne partira vers cette adresse.",
+    "invalide": "Ce lien n’est pas valable."
   }
 }

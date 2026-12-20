@@ -18,6 +18,8 @@ import {
 } from "@/lib/planning/resolution";
 import { couleursValides } from "@/lib/planning/couleurs";
 import { periodesDepuisIcal } from "@/lib/planning/vacances";
+import { annulerEnvois, planifierEnvoisDemande, planifierRelance } from "@/worker/envois";
+import { repondreCommeMembre } from "./demandes-interne";
 
 /* ------------------------------------------------------------------ */
 /* Outils                                                              */
@@ -333,6 +335,8 @@ async function creerDemande(
     await appendJournal(tx, groupId, memberId, "planning.demande", { demande: d.id, type });
     return d.id;
   });
+  const autre = (await parentsDuGroupe(groupId)).find((p) => p.id !== memberId);
+  if (autre) await planifierEnvoisDemande(db, id, autre.id);
   const { enAttente } = await listDemandesInterne(groupId, id);
   return { id, chevauchements: enAttente };
 }
@@ -367,17 +371,7 @@ async function demandePourMembre(actor: SessionUser | null, demandeId: string) {
  */
 export async function repondreDemande(actor: SessionUser | null, demandeId: string, accepte: boolean) {
   const { d, me } = await demandePourMembre(actor, demandeId);
-  if (d.proposeeParId === me.id) throw new ValidationError("erreurs.reponsePropre");
-  if (d.statut !== "PROPOSEE") throw new ValidationError("erreurs.dejaRepondu");
-  const statut = accepte ? "ACCEPTEE" : "REFUSEE";
-  await db.$transaction(async (tx) => {
-    const r = await tx.planningDemande.updateMany({
-      where: { id: d.id, statut: "PROPOSEE" },
-      data: { statut, reponduParId: me.id, reponduLe: new Date() },
-    });
-    if (r.count !== 1) throw new ValidationError("erreurs.dejaRepondu");
-    await appendJournal(tx, d.groupId, me.id, accepte ? "planning.acceptee" : "planning.refusee", { demande: d.id });
-  });
+  await repondreCommeMembre(me.id, d.id, accepte, "app");
 }
 
 /** Annulation d'une demande en attente, par celui qui l'a proposée. */
@@ -391,6 +385,7 @@ export async function annulerDemande(actor: SessionUser | null, demandeId: strin
     });
     if (r.count !== 1) throw new ValidationError("erreurs.dejaRepondu");
     await appendJournal(tx, d.groupId, me.id, "planning.annulee", { demande: d.id });
+    await annulerEnvois(tx, d.id);
   });
 }
 
@@ -404,6 +399,9 @@ export async function relancerDemande(actor: SessionUser | null, demandeId: stri
   });
   if (r.count !== 1) throw new ValidationError("erreurs.dejaRelance");
   await db.$transaction((tx) => appendJournal(tx, d.groupId, me.id, "planning.relance", { demande: d.id }));
+  const autre = (await parentsDuGroupe(d.groupId)).find((p) => p.id !== me.id);
+  // Sans e-mail connu, l'écran propose de repartager le lien.
+  return { email: autre ? await planifierRelance(db, d.id, autre.id) : false };
 }
 
 /* ------------------------------------------------------------------ */

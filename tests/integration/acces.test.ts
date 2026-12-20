@@ -8,6 +8,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import * as famille from "@/server/famille";
 import * as auth from "@/server/auth";
 import * as planning from "@/server/planning";
+import * as liens from "@/server/liens";
 import { addDays, civilDateInZone } from "@/lib/dates";
 import type { SessionUser } from "@/server/auth";
 import { makeFamily, signIn, uniqueEmail } from "../support/helpers";
@@ -52,6 +53,8 @@ type Call = (actor: SessionUser | null) => Promise<unknown>;
 
 /** Fonctions sur une ressource de famille : [nom, appel, les proches sont-ils refusés ?] */
 const GUARDED: Record<string, { call: Call; procheDenied: boolean }> = {
+  suiviDemandes: { call: (a) => liens.suiviDemandes(a, ctx.groupId), procheDenied: true },
+  marquerPartage: { call: (a) => liens.marquerPartage(a, ctx.demandeId), procheDenied: true },
   getPlanning: { call: (a) => planning.getPlanning(a, ctx.groupId, ctx.dans10, addDays(ctx.dans10, 6)), procheDenied: false },
   getCeSoir: { call: (a) => planning.getCeSoir(a, ctx.groupId), procheDenied: false },
   listVacances: { call: (a) => planning.listVacances(a, ctx.groupId), procheDenied: false },
@@ -107,6 +110,14 @@ const SELF_ONLY = new Set([
 ]);
 /** Fonctions publiques par nature (avant connexion) ou utilitaires sans donnée. */
 const PUBLIC = new Set([
+  // Réponses par lien : l'accès est donné par le jeton, puis par l'e-mail vérifié (tests dans liens.test.ts).
+  "ouvrirLien",
+  "marquerVu",
+  "demanderCodeLien",
+  "verifierCodeLien",
+  "repondreParLien",
+  "arreterEmails",
+  "jetonArretValide",
   "joinWaitlist",
   "requestLoginCode",
   "verifyLoginCode",
@@ -155,7 +166,7 @@ describe("accès interdit", () => {
   });
 
   it("chaque fonction serveur exportée a son test d'accès", () => {
-    const exported = [...Object.entries(famille), ...Object.entries(auth), ...Object.entries(planning)]
+    const exported = [...Object.entries(famille), ...Object.entries(auth), ...Object.entries(planning), ...Object.entries(liens)]
       .filter(([, v]) => typeof v === "function")
       .map(([k]) => k);
     const missing = exported.filter((k) => !(k in GUARDED) && !SELF_ONLY.has(k) && !PUBLIC.has(k));
