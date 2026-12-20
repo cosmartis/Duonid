@@ -45,9 +45,22 @@ export type EvenementPaiement =
       fournisseurId: string | null;
       reference: string;
       montant: number;
+      /** Part de taxe incluse dans le montant (TVA ou taxe locale), pour calculer le hors taxes. */
+      taxe: number;
       devise: string;
       debut: Date;
       fin: Date;
+    }
+  | {
+      /** Remboursement ou contestation d'un paiement déjà reçu : une nouvelle ligne, jamais une réécriture. */
+      id: string;
+      type: "rembourse";
+      reference: string;
+      /** Référence du paiement concerné (facture). */
+      paiementReference: string | null;
+      paymentIntent?: string | null;
+      montant: number;
+      motif: "remboursement" | "contestation";
     }
   | { id: string; type: "echec"; abonnementId: string | null; fournisseurId: string | null }
   | { id: string; type: "arret"; abonnementId: string | null; fournisseurId: string | null; finPeriode: boolean }
@@ -64,7 +77,7 @@ export interface Paiement {
   /** Annule un abonnement programmé qui n'a pas encore commencé. */
   annulerProgramme(fournisseurId: string | null): Promise<void>;
   portail(clientId: string, retourUrl: string): Promise<string | null>;
-  lireEvenement(corps: string, signature: string | null): EvenementPaiement | null;
+  lireEvenement(corps: string, signature: string | null): Promise<EvenementPaiement | null>;
 }
 
 /** Ajoute des mois ou des années en UTC, au dernier jour du mois si besoin (31 janvier + 1 mois = 28 ou 29 février). */
@@ -94,7 +107,7 @@ export class PaiementFactice implements Paiement {
   async portail() {
     return null;
   }
-  lireEvenement(): EvenementPaiement | null {
+  async lireEvenement(): Promise<EvenementPaiement | null> {
     return null; // la version factice n'a pas de webhook : elle appelle le traitement directement.
   }
 }
@@ -169,7 +182,7 @@ export class PaiementStripe implements Paiement {
     return s.url;
   }
 
-  lireEvenement(corps: string, signature: string | null): EvenementPaiement | null {
+  async lireEvenement(corps: string, signature: string | null): Promise<EvenementPaiement | null> {
     if (!signature) return null;
     let e: Stripe.Event;
     try {
@@ -177,7 +190,13 @@ export class PaiementStripe implements Paiement {
     } catch {
       return null;
     }
-    return evenementStripe(e);
+    const ev = evenementStripe(e);
+    if (ev.type === "rembourse" && !ev.paiementReference && ev.paymentIntent) {
+      // Retrouve la facture payée par ce paiement.
+      const l = await this.stripe.invoicePayments.list({ payment: { type: "payment_intent", payment_intent: ev.paymentIntent }, limit: 1 });
+      return { ...ev, paiementReference: idDe(l.data[0]?.invoice as string | { id: string } | null) };
+    }
+    return ev;
   }
 }
 
@@ -204,6 +223,7 @@ export function evenementStripe(e: Stripe.Event): EvenementPaiement {
         fournisseurId: idDe(sd.subscription),
         reference: i.id!,
         montant: i.amount_paid,
+        taxe: (i.total_taxes ?? []).reduce((n, t) => n + t.amount, 0),
         devise: i.currency.toUpperCase(),
         debut: new Date(ligne.period.start * 1000),
         fin: new Date(ligne.period.end * 1000),
@@ -216,6 +236,15 @@ export function evenementStripe(e: Stripe.Event): EvenementPaiement {
     case "customer.subscription.updated": {
       const s = e.data.object;
       return { id: e.id, type: "arret", abonnementId: s.metadata?.abonnementId ?? null, fournisseurId: s.id, finPeriode: Boolean(s.cancel_at_period_end || s.cancel_at) };
+    }
+    case "refund.created": {
+      const r = e.data.object;
+      if (r.status === "failed" || r.status === "canceled") return { id: e.id, type: "ignore" };
+      return { id: e.id, type: "rembourse", reference: r.id, paiementReference: null, paymentIntent: idDe(r.payment_intent), montant: r.amount, motif: "remboursement" };
+    }
+    case "charge.dispute.created": {
+      const d = e.data.object;
+      return { id: e.id, type: "rembourse", reference: d.id, paiementReference: null, paymentIntent: idDe(d.payment_intent), montant: d.amount, motif: "contestation" };
     }
     case "customer.subscription.deleted": {
       const s = e.data.object;

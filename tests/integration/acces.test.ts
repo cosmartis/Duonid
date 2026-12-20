@@ -13,6 +13,11 @@ import * as enfants from "@/server/enfants";
 import * as argent from "@/server/argent";
 import * as releve from "@/server/releve";
 import * as abonnement from "@/server/abonnement";
+import * as position from "@/server/position";
+import * as assistant from "@/server/assistant";
+import * as documents from "@/server/documents";
+import * as affiliation from "@/server/affiliation";
+import * as paiementParents from "@/server/paiement-parents";
 import { addDays, civilDateInZone } from "@/lib/dates";
 import type { SessionUser } from "@/server/auth";
 import { makeFamily, signIn, uniqueEmail } from "../support/helpers";
@@ -85,6 +90,35 @@ type Call = (actor: SessionUser | null) => Promise<unknown>;
 
 /** Fonctions sur une ressource de famille : [nom, appel, les proches sont-ils refusés ?] */
 const GUARDED: Record<string, { call: Call; procheDenied: boolean }> = {
+  getPaiementParents: { call: (a) => paiementParents.getPaiementParents(a, ctx.groupId), procheDenied: true },
+  ouvrirCompteReception: { call: (a) => paiementParents.ouvrirCompteReception(a, ctx.groupId), procheDenied: true },
+  payerSolde: { call: (a) => paiementParents.payerSolde(a, ctx.groupId, 1), procheDenied: true },
+  confirmerPaiementFactice: { call: (a) => paiementParents.confirmerPaiementFactice(a, "pp-inconnu"), procheDenied: true },
+  // Administration : réservée aux adresses de ADMIN_EMAILS.
+  listeAffiliesAdmin: { call: (a) => affiliation.listeAffiliesAdmin(a), procheDenied: true },
+  deciderAffilie: { call: (a) => affiliation.deciderAffilie(a, "x", "VALIDE", ""), procheDenied: true },
+  deciderRattachement: { call: (a) => affiliation.deciderRattachement(a, "x", true), procheDenied: true },
+  preparerVersementsAdmin: { call: (a) => affiliation.preparerVersementsAdmin(a, "2027-01"), procheDenied: true },
+  exportVersementsAdmin: { call: (a) => affiliation.exportVersementsAdmin(a), procheDenied: true },
+  marquerVersementPayeAdmin: { call: (a) => affiliation.marquerVersementPayeAdmin(a, "x", "r"), procheDenied: true },
+  listDocuments: { call: (a) => documents.listDocuments(a, ctx.groupId), procheDenied: true },
+  getDocument: { call: (a) => documents.getDocument(a, "doc-inconnu"), procheDenied: true },
+  lireDocument: { call: (a) => documents.lireDocument(a, "doc-inconnu", "voir", "0", "x"), procheDenied: true },
+  telechargerDossier: { call: (a) => documents.telechargerDossier(a, ctx.groupId, "0", "x"), procheDenied: true },
+  ajouterDocument: { call: (a) => documents.ajouterDocument(a, ctx.groupId, {}, []), procheDenied: true },
+  modifierDocument: { call: (a) => documents.modifierDocument(a, "doc-inconnu", {}), procheDenied: true },
+  changerVisibilite: { call: (a) => documents.changerVisibilite(a, "doc-inconnu", "PARTAGE"), procheDenied: true },
+  supprimerDocument: { call: (a) => documents.supprimerDocument(a, "doc-inconnu"), procheDenied: true },
+  restaurerDocument: { call: (a) => documents.restaurerDocument(a, "doc-inconnu"), procheDenied: true },
+  demanderDocument: { call: (a) => documents.demanderDocument(a, ctx.groupId, { type: "cni" }), procheDenied: true },
+  partagerHorsFamille: { call: (a) => documents.partagerHorsFamille(a, "doc-inconnu", {}), procheDenied: true },
+  annulerLienDocument: { call: (a) => documents.annulerLienDocument(a, "lien-inconnu"), procheDenied: true },
+  getAssistant: { call: (a) => assistant.getAssistant(a, ctx.groupId), procheDenied: true },
+  poserQuestion: { call: (a) => assistant.poserQuestion(a, ctx.groupId, "Bonjour"), procheDenied: true },
+  effacerConversation: { call: (a) => assistant.effacerConversation(a, ctx.groupId), procheDenied: true },
+  partagerPosition: { call: (a) => position.partagerPosition(a, ctx.groupId, { lat: 1, lng: 1, precision: 1 }), procheDenied: true },
+  arreterPosition: { call: (a) => position.arreterPosition(a, ctx.groupId), procheDenied: true },
+  getPositions: { call: (a) => position.getPositions(a, ctx.groupId), procheDenied: true },
   getAbonnement: { call: (a) => abonnement.getAbonnement(a, ctx.groupId), procheDenied: true },
   souscrire: { call: (a) => abonnement.souscrire(a, ctx.groupId, "FAMILLE_MENSUEL"), procheDenied: true },
   payerFactice: { call: (a) => abonnement.payerFactice(a, ctx.abonnementId), procheDenied: true },
@@ -167,6 +201,16 @@ const GUARDED: Record<string, { call: Call; procheDenied: boolean }> = {
 
 /** Fonctions qui n'agissent que sur la personne elle-même (aucun identifiant de ressource en entrée). */
 const SELF_ONLY = new Set([
+  "actualiserCompteReception",
+  "candidater",
+  "getEspaceAffilie",
+  "releveAffilie",
+  "noterVisiteAffilie",
+  "documentsVerifies",
+  "demanderCodeDocuments",
+  "verifierCodeDocuments",
+  "consentirIA",
+  "envoyerTicket",
   "setMesCouleurs",
   "getMesCouleurs",
   "createFamily",
@@ -180,6 +224,22 @@ const SELF_ONLY = new Set([
 ]);
 /** Fonctions publiques par nature (avant connexion) ou utilitaires sans donnée. */
 const PUBLIC = new Set([
+  // Webhook Connect : signature du fournisseur vérifiée avant (tests dans paiement-parents.test.ts).
+  "traiterEvenementConnect",
+  "getPaiementParentsFournisseur",
+  "setPaiementParents",
+  // Lien d'affilié : compte un clic, sans donnée ; IBAN : calcul pur ; estAdmin : lecture de la configuration.
+  "visiterLienAffilie",
+  "ibanValide",
+  "estAdmin",
+  // Lien hors famille : jeton puis code (tests dans documents.test.ts). Liens signés : fabriques sans donnée.
+  "etatLienExterne",
+  "ouvrirLienExterne",
+  "lienDocument",
+  "lienDossier",
+  "setAntivirus",
+  "setAssistantIA",
+  "plafondMensuel",
   // Réponses par lien : l'accès est donné par le jeton, puis par l'e-mail vérifié (tests dans liens.test.ts).
   "ouvrirLien",
   "marquerVu",
@@ -197,6 +257,7 @@ const PUBLIC = new Set([
   "lienTicket",
   // Fournisseur de paiement configuré (aucune donnée).
   "getPaiement",
+  "positionValide",
 ]);
 
 describe("accès interdit", () => {
@@ -240,7 +301,7 @@ describe("accès interdit", () => {
   });
 
   it("chaque fonction serveur exportée a son test d'accès", () => {
-    const exported = [...Object.entries(famille), ...Object.entries(auth), ...Object.entries(planning), ...Object.entries(liens), ...Object.entries(enfants), ...Object.entries(argent), ...Object.entries(releve), ...Object.entries(abonnement)]
+    const exported = [...Object.entries(famille), ...Object.entries(auth), ...Object.entries(planning), ...Object.entries(liens), ...Object.entries(enfants), ...Object.entries(argent), ...Object.entries(releve), ...Object.entries(abonnement), ...Object.entries(position), ...Object.entries(assistant), ...Object.entries(documents), ...Object.entries(affiliation), ...Object.entries(paiementParents)]
       .filter(([, v]) => typeof v === "function")
       .map(([k]) => k);
     const missing = exported.filter((k) => !(k in GUARDED) && !SELF_ONLY.has(k) && !PUBLIC.has(k));

@@ -6,6 +6,9 @@ import { logoutAction, revokeOthersAction, revokeSessionAction } from "@/server/
 import { OneClick } from "../famille/EditSheet";
 import { CouleursForm, LocaleForm, ResidenceForm } from "./ReglagesForms";
 import { getMesCouleurs } from "@/server/planning";
+import Link from "next/link";
+import { fonctionActive } from "@/lib/pays";
+import { estAdmin } from "@/server/affiliation";
 
 export default async function ReglagesPage() {
   const user = await requireUser();
@@ -54,6 +57,16 @@ export default async function ReglagesPage() {
           </form>
         ) : null}
       </section>
+      {fonctionActive("AFFILIATION", user.countryCode) ? (
+        <Link className="alt wide" href="/affiliation">
+          {t("affiliation")}
+        </Link>
+      ) : null}
+      {estAdmin(user) ? (
+        <Link className="alt wide" href="/admin/affiliation">
+          {t("admin")}
+        </Link>
+      ) : null}
       <form action={logoutAction}>
         <button className="go wide" type="submit">
           {t("deconnexion")}

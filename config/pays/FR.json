@@ -79,6 +79,7 @@
   },
   "taxe": null,
   "moyensPaiement": null,
+  "paiementParents": null,
   "legal": null,
   "fonctions": {
     "SANTE": false,

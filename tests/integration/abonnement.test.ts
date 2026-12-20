@@ -191,7 +191,7 @@ describe("webhooks", () => {
     const { A, groupId } = await duo();
     await finEssai(groupId);
     const a = await payer(A, groupId, "FAMILLE_MENSUEL");
-    const e = { id: `evt_${a.id}`, type: "paye" as const, abonnementId: a.id, fournisseurId: null, reference: `in_${a.id}`, montant: 700, devise: "EUR", debut: a.finPeriode!, fin: ajouterPeriode(a.finPeriode!, "month") };
+    const e = { id: `evt_${a.id}`, type: "paye" as const, abonnementId: a.id, fournisseurId: null, reference: `in_${a.id}`, montant: 700, taxe: 0, devise: "EUR", debut: a.finPeriode!, fin: ajouterPeriode(a.finPeriode!, "month") };
     const [r1, r2] = await Promise.allSettled([traiterEvenement(db, p, e), traiterEvenement(db, p, e)]);
     const ok = [r1, r2].filter((r) => r.status === "fulfilled" && r.value === true);
     expect(ok).toHaveLength(1);
@@ -222,13 +222,13 @@ describe("webhooks", () => {
         },
       },
     });
-    expect(ps.lireEvenement(corps, "t=1,v1=faux")).toBeNull();
-    expect(ps.lireEvenement(corps, null)).toBeNull();
+    expect(await ps.lireEvenement(corps, "t=1,v1=faux")).toBeNull();
+    expect(await ps.lireEvenement(corps, null)).toBeNull();
     const sig = stripe.webhooks.generateTestHeaderString({ payload: corps, secret });
-    const e = ps.lireEvenement(corps, sig);
+    const e = await ps.lireEvenement(corps, sig);
     expect(e).toMatchObject({ type: "paye", abonnementId: a.id, fournisseurId: `sub_${a.id}`, montant: 700, devise: "EUR" });
     expect(await traiterEvenement(db, ps, e!)).toBe(true);
-    expect(await traiterEvenement(db, ps, ps.lireEvenement(corps, sig)!)).toBe(false);
+    expect(await traiterEvenement(db, ps, (await ps.lireEvenement(corps, sig))!)).toBe(false);
     expect(await db.abonnement.findUniqueOrThrow({ where: { id: a.id } })).toMatchObject({ statut: "ACTIF", fournisseurId: `sub_${a.id}` });
   });
 });

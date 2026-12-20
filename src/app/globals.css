@@ -56,6 +56,11 @@ p {
   margin: 0;
 }
 
+/* Mots très longs (langues allongées, adresses) : jamais de débordement. */
+h1, h2, h3, p, li, a, label, summary {
+  overflow-wrap: anywhere;
+}
+
 h1,
 h2,
 h3 {
@@ -659,3 +664,14 @@ h4 {
   border-radius: 10px;
   border: 1px dashed var(--line);
 }
+
+/* Assistant (onglet Aide) */
+.chat { display: grid; gap: 8px; margin-block: 12px; }
+.cm { justify-self: start; max-width: 90%; background: var(--card); border-radius: 20px 20px 20px 5px; padding: 12px 15px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cm.u { justify-self: end; background: var(--go); color: var(--goink); border-radius: 20px 20px 5px 20px; }
+.qk { display: grid; gap: 8px; margin-block-end: 12px; }
+.qk button { min-height: 46px; text-align: start; }
+.say { display: flex; gap: 8px; }
+.say input { flex: 1; min-width: 0; min-height: 52px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--card); padding: 8px 13px; font-size: 16px; }
+.say .go { flex: none; }
+.lnk { display: grid; gap: 4px; background: var(--card); border-radius: 12px; padding: 12px 14px; overflow-wrap: anywhere; }

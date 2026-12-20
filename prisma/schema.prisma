@@ -26,6 +26,8 @@ model User {
   /// Pays (ISO 3166-1 alpha-2) et fuseau (IANA) de résidence.
   countryCode     String?
   timeZone        String?
+  /// Consentement à l'assistant IA (avant le premier usage).
+  iaConsentLe     DateTime?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
@@ -61,6 +63,11 @@ model Session {
   lastSeenAt DateTime  @default(now())
   expiresAt  DateTime
   revokedAt  DateTime?
+  /// Documents : dernière vérification ou activité (nouvelle vérification après 15 minutes d'inactivité).
+  docsVerifieLe  DateTime?
+  docsCodeHash   String?
+  docsCodeExpire DateTime?
+  docsEchecs     Int       @default(0)
 
   @@index([userId])
 }
@@ -68,6 +75,8 @@ model Session {
 /// Groupe de coparents : deux parents et leurs enfants communs.
 model CoparentGroup {
   id            String   @id @default(cuid())
+  /// Quota des documents de la famille, en Mo (réglable).
+  quotaDocumentsMo Int   @default(200)
   /// Pays, fuseau et devise du groupe : décision des deux parents.
   countryCode   String
   timeZone      String
@@ -82,6 +91,7 @@ model CoparentGroup {
 
   members   GroupMember[]
   abonnements Abonnement[]
+  positions PositionPartagee[]
   children  Child[]
   journal   JournalEntry[]
   demandes  PlanningDemande[]
@@ -513,6 +523,8 @@ model PaiementAbonnement {
   abonnementId String
   abonnement   Abonnement @relation(fields: [abonnementId], references: [id], onDelete: Cascade)
   montant      Int
+  /// Taxe incluse dans le montant (TVA ou taxe locale) ; hors taxes = montant - taxe.
+  taxe         Int        @default(0)
   devise       String
   /// Référence du fournisseur (facture, remboursement) : un seul effet par référence.
   reference    String     @unique
@@ -526,4 +538,275 @@ model EvenementPaiement {
   id       String   @id
   type     String
   recuLe   DateTime @default(now())
+}
+
+/// Position partagée par un parent (interrupteur POSITION) : 1 heure au plus, tant que la page est ouverte.
+/// Seul le dernier point est gardé ; la ligne est effacée à l'arrêt ou à l'expiration.
+model PositionPartagee {
+  id        String        @id @default(cuid())
+  groupId   String
+  group     CoparentGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  memberId  String
+  lat       Float
+  lng       Float
+  precision Int
+  debut     DateTime      @default(now())
+  finLe     DateTime
+  majLe     DateTime      @default(now())
+
+  @@unique([groupId, memberId])
+  @@index([finLe])
+}
+
+/// Conversation avec l'assistant IA (interrupteur ASSISTANT_IA) : visible du seul parent qui l'a écrite.
+model MessageIA {
+  id        String   @id @default(cuid())
+  groupId   String
+  memberId  String
+  /// « user » ou « assistant »
+  role      String
+  contenu   String
+  createdAt DateTime @default(now())
+
+  @@index([memberId, groupId, createdAt])
+}
+
+/// Consommation de l'assistant par groupe et par mois (plafond mensuel par famille).
+model UsageIA {
+  groupId String
+  /// « AAAA-MM »
+  mois    String
+  tokens  Int    @default(0)
+  appels  Int    @default(0)
+
+  @@id([groupId, mois])
+}
+
+/// Tickets « Écrire à une personne » : seulement l'heure, pour limiter les envois. Le contenu part par e-mail.
+model TicketSupport {
+  id        String   @id @default(cuid())
+  userId    String
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+enum VisibiliteDocument {
+  PRIVE
+  PARTAGE
+}
+
+/// Coffre de la famille. Le fichier est chiffré avec sa propre clé, elle-même chiffrée par la clé principale (hors base).
+model Document {
+  id             String             @id @default(cuid())
+  groupId        String
+  /// Membre (parent) qui a ajouté le document : il en est le propriétaire.
+  proprietaireId String
+  childId        String?
+  /// livret_famille, cni, passeport, mutuelle, autre
+  type           String
+  titre          String
+  /// Date simple (AAAA-MM-JJ), saisie à la main.
+  expireLe       String?
+  visibilite     VisibiliteDocument @default(PRIVE)
+  cleStockage    String?
+  cleChiffree    String?
+  taille         Int
+  pages          Int
+  rappel3mLe     DateTime?
+  rappel1mLe     DateTime?
+  supprimeLe     DateTime?
+  effaceLe       DateTime?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  @@index([groupId])
+}
+
+/// Journal de chaque document : ajout seul.
+model DocumentEvenement {
+  id         String   @id @default(cuid())
+  documentId String
+  memberId   String?
+  action     String
+  detail     Json?
+  createdAt  DateTime @default(now())
+
+  @@index([documentId, createdAt])
+}
+
+/// Partage hors famille : lien limité dans le temps et en ouvertures, avec un code envoyé séparément.
+model LienDocument {
+  id            String    @id @default(cuid())
+  documentId    String
+  creeParId     String
+  tokenHash     String    @unique
+  codeHash      String
+  destinataire  String
+  but           String
+  expireLe      DateTime
+  ouverturesMax Int
+  ouvertures    Int       @default(0)
+  echecs        Int       @default(0)
+  annuleLe      DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@index([documentId])
+}
+
+/// Remboursement ou contestation d'un paiement d'abonnement : une nouvelle ligne, le paiement n'est jamais réécrit.
+model RemboursementAbonnement {
+  id         String   @id @default(cuid())
+  paiementId String
+  reference  String   @unique
+  montant    Int
+  /// « remboursement » ou « contestation »
+  motif      String
+  createdAt  DateTime @default(now())
+
+  @@index([paiementId])
+}
+
+enum StatutAffilie {
+  CANDIDAT
+  VALIDE
+  REFUSE
+  SUSPENDU
+}
+
+/// Créateur de contenu, blog ou association qui recommande l'application.
+model Affilie {
+  id                    String        @id @default(cuid())
+  userId                String        @unique
+  code                  String        @unique
+  statut                StatutAffilie @default(CANDIDAT)
+  nomPublic             String
+  /// micro_entreprise, societe, association
+  statutEntreprise      String
+  numeroEntreprise      String?
+  site                  String
+  /// Coordonnées de paiement (IBAN, titulaire), chiffrées.
+  paiementChiffre       String?
+  conditionsVersion     String
+  conditionsAccepteesLe DateTime
+  /// Taux et durée propres à cet affilié (sinon la configuration).
+  tauxBp                Int?
+  dureeMois             Int?
+  ipHash                String?
+  raison                String?
+  decideLe              DateTime?
+  createdAt             DateTime      @default(now())
+}
+
+/// Clic sur un lien d'affilié : aucune donnée personnelle, seulement l'heure et un hachage d'adresse IP pour les contrôles.
+model ClicAffilie {
+  id        String   @id @default(cuid())
+  affilieId String
+  ipHash    String?
+  createdAt DateTime @default(now())
+
+  @@index([affilieId, createdAt])
+}
+
+/// Dernier lien d'affilié suivi par une personne avant son premier paiement.
+model VisiteAffilie {
+  userId    String   @id
+  affilieId String
+  ipHash    String?
+  le        DateTime
+}
+
+/// Abonné rattaché une fois pour toutes, avec les règles en vigueur ce jour-là.
+model AbonneAffilie {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  affilieId String
+  tauxBp    Int
+  /// null : tant qu'il reste abonné.
+  dureeMois Int?
+  /// Contrôle anti-fraude : en attente de vérification manuelle par Hamid.
+  bloque    Boolean  @default(false)
+  raison    String?
+  rattacheLe DateTime @default(now())
+
+  @@index([affilieId])
+}
+
+enum StatutCommission {
+  EN_ATTENTE
+  PAYABLE
+  VERSEE
+  ANNULEE
+}
+
+/// Commission sur un paiement réellement encaissé. Une correction après versement crée une ligne négative.
+model CommissionAffilie {
+  id          String           @id @default(cuid())
+  affilieId   String
+  paiementId  String
+  /// Ligne d'origine, pour une correction (montant négatif).
+  correctionDe String?
+  baseHT      Int
+  devise      String
+  tauxBp      Int
+  montant     Int
+  statut      StatutCommission @default(EN_ATTENTE)
+  payableLe   DateTime
+  versementId String?
+  raison      String?
+  createdAt   DateTime         @default(now())
+
+  /// Un seul effet : « paiementId » pour la commission, « paiementId:référence » pour une correction.
+  cle         String           @unique
+  @@index([affilieId, statut])
+}
+
+model VersementAffilie {
+  id        String    @id @default(cuid())
+  affilieId String
+  montant   Int
+  devise    String
+  /// Mois concerné (AAAA-MM).
+  mois      String
+  payeLe    DateTime?
+  reference String?
+  createdAt DateTime  @default(now())
+
+  @@unique([affilieId, mois, devise])
+}
+
+/// Compte de réception d'un parent chez le fournisseur (Stripe Connect). L'argent va directement sur ce compte, jamais sur le nôtre.
+model CompteReception {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  fournisseur   String
+  fournisseurId String   @unique
+  pays          String
+  /// Le fournisseur accepte des paiements sur ce compte (identité vérifiée).
+  pret          Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+enum StatutPaiementParent {
+  EN_ATTENTE
+  PAYE
+  ECHOUE
+}
+
+/// Paiement du solde d'un parent à l'autre. Une fois payé, il devient un remboursement accepté.
+model PaiementParent {
+  id              String               @id @default(cuid())
+  groupId         String
+  deId            String
+  aId             String
+  montant         Int
+  devise          String
+  statut          StatutPaiementParent @default(EN_ATTENTE)
+  fournisseurId   String?              @unique
+  remboursementId String?              @unique
+  payeLe          DateTime?
+  createdAt       DateTime             @default(now())
+
+  @@index([groupId])
 }

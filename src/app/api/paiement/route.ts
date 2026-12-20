@@ -6,7 +6,7 @@ import { traiterEvenement } from "@/lib/abonnement";
 export async function POST(req: Request) {
   const p = await getPaiement();
   const corps = await req.text();
-  const e = p.lireEvenement(corps, req.headers.get("stripe-signature"));
+  const e = await p.lireEvenement(corps, req.headers.get("stripe-signature"));
   if (!e) return new Response(null, { status: 400 });
   try {
     await traiterEvenement(db, p, e);

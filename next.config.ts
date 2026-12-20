@@ -8,7 +8,7 @@ const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "no-referrer" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), interest-cohort=()" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self), interest-cohort=()" },
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
 ];
 
@@ -17,10 +17,10 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   devIndicators: false,
   // Photo de ticket : 10 Mo au plus (vérifié côté serveur).
-  experimental: { serverActions: { bodySizeLimit: "11mb" } },
+  experimental: { serverActions: { bodySizeLimit: "41mb" } },
   // Polices du relevé PDF, lues sur le disque par pdfkit.
-  serverExternalPackages: ["pdfkit", "sharp"],
-  outputFileTracingIncludes: { "/releve": ["./assets/pdf/**"] },
+  serverExternalPackages: ["pdfkit", "sharp", "heic-decode"],
+  outputFileTracingIncludes: { "/releve": ["./assets/pdf/**"], "/documents/*": ["./assets/pdf/**"], "/d/*": ["./assets/pdf/**"] },
   turbopack: {
     rules: {
       "*.css": {

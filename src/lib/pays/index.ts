@@ -73,3 +73,18 @@ export function fonctionActive(f: Fonction, pays: string | null | undefined): bo
   if (process.env.NODE_ENV === "production") return false;
   return (process.env.DUONID_FONCTIONS_TEST ?? "").split(",").map((s) => s.trim()).includes(f);
 }
+
+/**
+ * Paiement entre parents possible : les deux pays pris en charge, dans la devise du groupe.
+ * Hors production, DUONID_CONNECT_TEST liste des pays considérés comme pris en charge (tests).
+ */
+export function paiementParentsPossible(paysA: string | null | undefined, paysB: string | null | undefined, devise: string): boolean {
+  const ok = (code: string | null | undefined) => {
+    const p = getPays(code);
+    if (!p) return false;
+    if (p.paiementParents) return p.paiementParents.devise === devise;
+    if (process.env.NODE_ENV === "production") return false;
+    return (process.env.DUONID_CONNECT_TEST ?? "").split(",").map((s) => s.trim()).includes(p.code) && p.devise === devise;
+  };
+  return ok(paysA) && ok(paysB);
+}

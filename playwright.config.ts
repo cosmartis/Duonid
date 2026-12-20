@@ -28,6 +28,8 @@ export default defineConfig({
       EMAIL_FROM: "e2e@example.test",
       EMAIL_PROVIDER: "fichier",
       DUONID_PAYS_TEST: "FR",
+      DUONID_FONCTIONS_TEST: "ASSISTANT_IA,DOCUMENTS",
+      SUPPORT_EMAIL: "support@example.test",
     },
   },
 });

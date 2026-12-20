@@ -4,7 +4,9 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getLocale } from "next-intl/server";
+import { noterVisiteAffilie } from "../affiliation";
 import {
+  getSessionUser,
   requestLoginCode,
   revokeOtherSessions,
   revokeSession,
@@ -53,6 +55,9 @@ export async function verifyCodeAction(_: ActionState, form: FormData): Promise<
       path: "/",
       maxAge: SESSION_TTL_MS / 1000,
     });
+    // Arrivée par un lien d'affilié : le code passe par le parcours d'inscription, sans cookie.
+    const aff = str(form, "aff");
+    if (aff) await noterVisiteAffilie(await getSessionUser(token), aff, await clientIp()).catch(() => undefined);
   });
   if (state?.error) return { ...state, data: { email } };
   redirect("/");

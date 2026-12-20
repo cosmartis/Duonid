@@ -50,8 +50,19 @@ services:
       migrate: { condition: service_completed_successfully }
     networks: [interne]
 
+  # Antivirus des documents (interrupteur DOCUMENTS). Démarré seulement avec : docker compose --profile documents up -d
+  # Il demande environ 1,5 Go de mémoire. Aucun port publié.
+  clamav:
+    image: ${CLAMAV_IMAGE:-clamav/clamav:stable}
+    restart: unless-stopped
+    profiles: [documents]
+    volumes:
+      - clamav-data:/var/lib/clamav
+    networks: [interne]
+
 volumes:
   db-data:
+  clamav-data:
 
 networks:
   interne:

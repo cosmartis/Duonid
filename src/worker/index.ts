@@ -10,6 +10,10 @@ import { PrismaClient } from "../generated/prisma/client";
 import { rafraichirVacancesFrance } from "./vacances";
 import { traiterEnvois } from "./envois";
 import { creerOccurrencesMensuelles } from "./mensuelles";
+import { effacerPositions } from "./positions";
+import { effacerDocuments, rappelsExpiration } from "./documents";
+import { stockageDepuisEnv } from "../lib/stockage";
+import { rendrePayables } from "../lib/affiliation";
 import { appliquerEcheances, envoyerPreavis } from "../lib/abonnement";
 import { paiementDepuisEnv } from "../lib/paiement";
 import { emailPreavis } from "../lib/email/modeles";
@@ -25,7 +29,7 @@ const boss = new PgBoss({ connectionString: DATABASE_URL, schema: "pgboss" });
 export const QUEUES = { nettoyage: "nettoyage", vacances: "vacances", envois: "envois", mensuelles: "mensuelles", abonnements: "abonnements" } as const;
 
 /** Efface les codes de connexion de plus d'un jour et les sessions expirées ou fermées depuis 30 jours. */
-export async function nettoyage(now = new Date()): Promise<{ codes: number; sessions: number; appareils: number }> {
+export async function nettoyage(now = new Date()): Promise<{ codes: number; sessions: number; appareils: number; ia: number }> {
   const dayAgo = new Date(now.getTime() - 24 * 3600 * 1000);
   const monthAgo = new Date(now.getTime() - 30 * 24 * 3600 * 1000);
   const codes = await db.loginCode.deleteMany({ where: { createdAt: { lt: dayAgo } } });
@@ -34,7 +38,10 @@ export async function nettoyage(now = new Date()): Promise<{ codes: number; sess
   });
   const codesLien = await db.codeLien.deleteMany({ where: { createdAt: { lt: dayAgo } } });
   const appareils = await db.appareilReconnu.deleteMany({ where: { expiresAt: { lt: now } } });
-  return { codes: codes.count + codesLien.count, sessions: sessions.count, appareils: appareils.count };
+  // Conversations avec l'assistant : 90 jours au plus. Tickets : 30 jours (seulement l'heure).
+  const ia = await db.messageIA.deleteMany({ where: { createdAt: { lt: new Date(now.getTime() - 90 * 24 * 3600 * 1000) } } });
+  await db.ticketSupport.deleteMany({ where: { createdAt: { lt: monthAgo } } });
+  return { codes: codes.count + codesLien.count, sessions: sessions.count, appareils: appareils.count, ia: ia.count };
 }
 
 async function main() {
@@ -44,8 +51,10 @@ async function main() {
   await boss.schedule(QUEUES.nettoyage, "17 * * * *"); // chaque heure
   await boss.work(QUEUES.nettoyage, async () => {
     const r = await nettoyage();
+    const documents = await effacerDocuments(db, stockageDepuisEnv());
+    const rappels = await rappelsExpiration(db);
     // Journal technique sans donnée personnelle.
-    console.log("nettoyage", JSON.stringify(r));
+    console.log("nettoyage", JSON.stringify({ ...r, documents, rappels }));
   });
   await boss.createQueue(QUEUES.vacances);
   await boss.schedule(QUEUES.vacances, "40 3 * * *"); // chaque nuit
@@ -64,6 +73,9 @@ async function main() {
   await boss.work(QUEUES.envois, async () => {
     const n = await traiterEnvois(db, sender, cfg);
     if (n) console.log("envois", JSON.stringify({ partis: n }));
+    // Positions : effacées dans la minute qui suit l'arrêt, l'heure écoulée ou la fermeture de la page.
+    const positions = await effacerPositions(db);
+    if (positions) console.log("positions", JSON.stringify({ effacees: positions }));
   });
   // Dépenses mensuelles : chaque nuit et au démarrage.
   await boss.createQueue(QUEUES.mensuelles);
@@ -71,6 +83,9 @@ async function main() {
   await boss.work(QUEUES.mensuelles, async () => {
     const n = await creerOccurrencesMensuelles(db);
     if (n) console.log("mensuelles", JSON.stringify({ creees: n }));
+    // Affiliation : commissions de plus de 30 jours devenues payables.
+    const payables = await rendrePayables(db);
+    if (payables) console.log("affiliation", JSON.stringify({ payables }));
   });
   await boss.send(QUEUES.mensuelles, {}, { singletonKey: "demarrage" });
   // Abonnements : fins, débuts programmés, renouvellements factices, e-mail avant le renouvellement annuel.

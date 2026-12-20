@@ -138,6 +138,7 @@ export async function payerFactice(actor: SessionUser | null, abonnementId: stri
     fournisseurId: null,
     reference: ref,
     montant: essai ? 0 : a.montant,
+    taxe: 0,
     devise: a.devise,
     debut: now,
     fin: essai ?? ajouterPeriode(now, intervalleDe(a.formule)),

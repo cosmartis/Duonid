@@ -11,7 +11,7 @@ import type frMessages from "../../../messages/fr.json";
 
 type Msgs = typeof frMessages;
 
-export function traducteur<N extends "lien" | "email" | "partage" | "arret" | "planning" | "infos" | "releve">(locale: string, namespace: N) {
+export function traducteur<N extends "lien" | "email" | "partage" | "arret" | "planning" | "infos" | "releve" | "documents" | "affiliation">(locale: string, namespace: N) {
   return createTranslator({ locale, messages: getMessages(locale) as Msgs, namespace });
 }
 
@@ -131,8 +131,18 @@ export function texteMessage(locale: string, type: string, p: Record<string, unk
       const m = (n: unknown) => formatMoney({ amount: Number(n), currency: String(p.devise) }, locale);
       return t("depense", { auteur, libelle: String(p.libelle ?? ""), montant: m(p.montant), part: m(p.part) });
     }
+    case "paiementRecu":
+      return t("paiementRecu", { auteur, montant: formatMoney({ amount: Number(p.montant), currency: String(p.devise) }, locale) });
     case "remboursement":
       return t("remboursement", { auteur, montant: formatMoney({ amount: Number(p.montant), currency: String(p.devise) }, locale) });
+    case "documentDemande":
+    case "documentExpire": {
+      const msg = type;
+      const td = traducteur(locale, "documents");
+      const nom = td(`types.${String(p.type) as "autre"}`);
+      const quoi = p.enfant ? td("pourEnfant", { type: nom, enfant: String(p.enfant) }) : nom;
+      return msg === "documentDemande" ? t("documentDemande", { auteur, quoi }) : t("documentExpire", { quoi, date: date(p.le) });
+    }
     case "abonnement": {
       const m = p.montant !== undefined ? formatMoney({ amount: Number(p.montant), currency: String(p.devise) }, locale) : "";
       return t("abonnement", { auteur, cas: String(p.cas ?? ""), montant: m, date: date(typeof p.le === "string" ? p.le.slice(0, 10) : null) });

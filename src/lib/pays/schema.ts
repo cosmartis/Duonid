@@ -68,6 +68,8 @@ export const paysSchema = z.object({
   renouvellement: source.extend({ preavisMinJours: z.number().int().min(0), preavisMaxJours: z.number().int().min(1) }).nullable(),
   taxe: source.extend({ taux: z.number().int().min(0).max(10_000), mode: z.string().min(1) }).nullable(),
   moyensPaiement: z.array(z.string()).nullable(),
+  /** Paiement entre parents : fournisseur qui prend en charge ce pays, et devise des comptes. Vide tant que ce n'est pas vérifié. */
+  paiementParents: source.extend({ fournisseur: z.literal("stripe_connect"), devise: z.string().length(3) }).nullable(),
   legal: z
     .object({
       pages: z.array(z.string()).min(1),

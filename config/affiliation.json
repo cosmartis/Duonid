@@ -1,0 +1,9 @@
+{
+  "tauxBp": 1500,
+  "dureeMois": null,
+  "attributionJours": 30,
+  "validationJours": 30,
+  "seuilVersement": { "EUR": 5000 },
+  "conditionsVersion": "2026-12-20-brouillon",
+  "source": "CLAUDE.md section 7 (Hamid) : 15 % du hors taxes encaissé, tant que l'abonné reste abonné, dernier clic dans les 30 jours, payable après 30 jours, versement mensuel à partir de 50 €. Un changement ne vaut que pour les nouveaux abonnés."
+}
