@@ -1,0 +1,12 @@
+// Schéma de données DuoNid.
+// Les modèles (parents, enfants, planning de garde, dépenses, messages...)
+// seront ajoutés avec les fonctionnalités.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
