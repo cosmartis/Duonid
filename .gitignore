@@ -51,3 +51,4 @@ next-env.d.ts
 /.outbox
 /test-results
 /playwright-report
+wordpress/dist/

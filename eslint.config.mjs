@@ -22,7 +22,7 @@ const eslintConfig = defineConfig([
       ],
     },
   },
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", "dist/**", "src/generated/**", "playwright-report/**", "test-results/**"]),
+  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", "dist/**", "wordpress/**", "src/generated/**", "playwright-report/**", "test-results/**"]),
 ]);
 
 export default eslintConfig;
