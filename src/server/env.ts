@@ -22,6 +22,10 @@ export const env = {
   get emailFrom() {
     return required("EMAIL_FROM");
   },
+  /** Contact de l'équipe (pages d'aide, tickets « Écrire à une personne »). */
+  get supportEmail() {
+    return required("SUPPORT_EMAIL");
+  },
   get emailProvider() {
     return process.env.EMAIL_PROVIDER ?? "fichier";
   },
