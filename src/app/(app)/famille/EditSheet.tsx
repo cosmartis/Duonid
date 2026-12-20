@@ -11,7 +11,9 @@ export function EditSheet({
   submit,
   children,
   variant = "lk",
+  open = false,
 }: {
+  open?: boolean;
   summary: ReactNode;
   action: (s: ActionState, f: FormData) => Promise<ActionState>;
   submit: ReactNode;
@@ -20,7 +22,7 @@ export function EditSheet({
 }) {
   const ref = useRef<HTMLDetailsElement>(null);
   return (
-    <details ref={ref}>
+    <details ref={ref} open={open || undefined}>
       <summary className={variant === "lk" ? "lk" : `${variant} wide`}>{summary}</summary>
       <ActionForm
         action={action}
@@ -43,18 +45,20 @@ export function OneClick({
   fields,
   label,
   ariaLabel,
+  variant = "lk",
 }: {
   action: (s: ActionState, f: FormData) => Promise<ActionState>;
   fields: Record<string, string>;
   label: ReactNode;
   ariaLabel?: string;
+  variant?: "lk" | "go" | "alt";
 }) {
   return (
     <ActionForm action={action} className="">
       {Object.entries(fields).map(([k, v]) => (
         <input key={k} type="hidden" name={k} value={v} />
       ))}
-      <button type="submit" className="lk" aria-label={ariaLabel}>
+      <button type="submit" className={variant} aria-label={ariaLabel}>
         {label}
       </button>
     </ActionForm>

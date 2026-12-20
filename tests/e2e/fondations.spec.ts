@@ -6,7 +6,7 @@ test("inscription, création de la famille, Ma famille", async ({ page }) => {
   await createFamily(page, { me: "Ingrid", kids: ["Julian", "Thiago"], other: "Jordan", country: "FR" });
 
   // Ce soir
-  await expect(page.getByRole("heading", { name: "Julian · Thiago" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Julian et Thiago" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Menu" })).toBeVisible();
   await expectNoHorizontalOverflow(page);
 

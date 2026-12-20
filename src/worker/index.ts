@@ -1,12 +1,13 @@
 /**
  * Processus « worker » : file de tâches dans PostgreSQL (pg-boss).
- * Étape 1 : nettoyage régulier des codes et sessions expirés.
+ * Nettoyage régulier des codes et sessions expirés, rafraîchissement des vacances scolaires.
  * Les étapes suivantes y ajouteront rappels, e-mails et effacements (position, corbeille).
  * Chaque tâche est rejouable sans effet double.
  */
 import { PgBoss } from "pg-boss";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../generated/prisma/client";
+import { rafraichirVacancesFrance } from "./vacances";
 
 const DATABASE_URL = process.env.DATABASE_URL;
 if (!DATABASE_URL) throw new Error("DATABASE_URL manquante");
@@ -14,7 +15,7 @@ if (!DATABASE_URL) throw new Error("DATABASE_URL manquante");
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: DATABASE_URL }) });
 const boss = new PgBoss({ connectionString: DATABASE_URL, schema: "pgboss" });
 
-export const QUEUES = { nettoyage: "nettoyage" } as const;
+export const QUEUES = { nettoyage: "nettoyage", vacances: "vacances" } as const;
 
 /** Efface les codes de connexion de plus d'un jour et les sessions expirées ou fermées depuis 30 jours. */
 export async function nettoyage(now = new Date()): Promise<{ codes: number; sessions: number }> {
@@ -37,6 +38,13 @@ async function main() {
     // Journal technique sans donnée personnelle.
     console.log("nettoyage", JSON.stringify(r));
   });
+  await boss.createQueue(QUEUES.vacances);
+  await boss.schedule(QUEUES.vacances, "40 3 * * *"); // chaque nuit
+  await boss.work(QUEUES.vacances, async () => {
+    const n = await rafraichirVacancesFrance(db);
+    console.log("vacances", JSON.stringify({ periodes: n }));
+  });
+  await boss.send(QUEUES.vacances, {}, { singletonKey: "demarrage" });
   console.log("worker_pret");
 
   const stop = async () => {

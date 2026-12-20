@@ -34,7 +34,7 @@ export async function login(page: Page, address: string) {
   await page.getByRole("button", { name: "Me connecter" }).click();
 }
 
-export async function createFamily(page: Page, opts: { me: string; kids: string[]; other: string; country?: string }) {
+export async function createFamily(page: Page, opts: { me: string; kids: string[]; other: string; otherEmail?: string; country?: string }) {
   await expect(page.getByRole("heading", { name: "Créons ta famille" })).toBeVisible();
   await page.getByLabel("Ton prénom ou surnom").fill(opts.me);
   if (opts.country) await page.getByLabel("Pays où vit la famille").selectOption(opts.country);
@@ -43,6 +43,7 @@ export async function createFamily(page: Page, opts: { me: string; kids: string[
     await page.getByLabel(`Prénom de l’enfant ${i + 1}`).fill(opts.kids[i]);
   }
   await page.getByLabel("Son prénom ou surnom").fill(opts.other);
+  if (opts.otherEmail) await page.getByLabel("Son e-mail (facultatif)").fill(opts.otherEmail);
   await page.getByRole("button", { name: "Créer ma famille" }).click();
   if (!opts.country || opts.country === "FR") await expect(page.getByRole("navigation", { name: "Menu" })).toBeVisible();
 }

@@ -1,7 +1,7 @@
 import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 
-/** Types d'événements du journal (étape 1). */
+/** Types d'événements du journal . */
 export type JournalType =
   | "groupe.cree"
   | "parent.invite"
@@ -12,7 +12,15 @@ export type JournalType =
   | "enfant.renomme"
   | "enfant.archive"
   | "proche.invite"
-  | "proche.retire";
+  | "proche.retire"
+  | "planning.demande"
+  | "planning.acceptee"
+  | "planning.refusee"
+  | "planning.annulee"
+  | "groupe.region_scolaire"
+  | "planning.relance"
+  | "vacances.ajoutees"
+  | "vacances.importees";
 
 /** Ajoute une ligne au journal. Il n'existe aucune fonction pour en modifier ou en effacer une. */
 export async function appendJournal(

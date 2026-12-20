@@ -20,6 +20,9 @@ model User {
   displayName     String?
   /// Langue et formats (BCP 47), propre à chaque utilisateur.
   locale          String    @default("fr")
+  /// Couleurs du planning, choisies par chaque parent pour son seul affichage (index dans la palette).
+  couleurMoi      Int       @default(0)
+  couleurAutre    Int       @default(1)
   /// Pays (ISO 3166-1 alpha-2) et fuseau (IANA) de résidence.
   countryCode     String?
   timeZone        String?
@@ -71,11 +74,15 @@ model CoparentGroup {
   currency      String
   /// Région de stockage des données (« eu » au départ).
   storageRegion String   @default("eu")
+  /// Région scolaire (en France : zone A, B ou C). Vide = vacances saisies à la main.
+  schoolRegion  String?
   createdAt     DateTime @default(now())
 
-  members  GroupMember[]
-  children Child[]
-  journal  JournalEntry[]
+  members   GroupMember[]
+  children  Child[]
+  journal   JournalEntry[]
+  demandes  PlanningDemande[]
+  vacances  Vacances[]
 }
 
 enum MemberRole {
@@ -148,4 +155,80 @@ model Waitlist {
   createdAt   DateTime @default(now())
 
   @@unique([email, countryCode])
+}
+
+enum DemandeType {
+  RYTHME
+  ECHANGE
+  PERIODE
+}
+
+enum DemandeStatut {
+  PROPOSEE
+  ACCEPTEE
+  REFUSEE
+  ANNULEE
+}
+
+/// Toute modification du planning est une demande : elle ne s'applique qu'une fois acceptée par l'autre parent.
+/// Les dates de garde sont des nuits, stockées en texte AAAA-MM-JJ (sans heure ni fuseau).
+model PlanningDemande {
+  id            String         @id @default(cuid())
+  groupId       String
+  group         CoparentGroup  @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  type          DemandeType
+  statut        DemandeStatut  @default(PROPOSEE)
+  proposeeParId String
+  reponduParId  String?
+  reponduLe     DateTime?
+  annuleeLe     DateTime?
+  relances      Int            @default(0)
+  derniereRelance DateTime?
+  createdAt     DateTime       @default(now())
+
+  // Rythme
+  rythmeType    String?
+  debut         String?
+  /// Membre qui commence le rythme (côté « A »).
+  parentAId     String?
+  impairesPourA Boolean?
+  jours         String[]
+  relaisHeure   String?
+  relaisLieu    String?
+
+  // Période (vacances ou dates libres)
+  premiereNuit  String?
+  derniereNuit  String?
+  /// « entiere » ou « moitie »
+  mode          String?
+  /// Membre qui a la période entière, ou la première moitié.
+  parentId      String?
+  relais        String?
+  libelle       String?
+
+  // Échange d'un jour : la nuit passe à `parentId`.
+  nuit          String?
+
+  @@index([groupId, statut])
+}
+
+/// Vacances scolaires : officielles (par pays et région) ou saisies pour un groupe.
+model Vacances {
+  id            String         @id @default(cuid())
+  countryCode   String
+  /// Région scolaire (zone A, B, C…). Null pour une saisie propre à un groupe.
+  region        String?
+  /// Rempli pour une saisie à la main ou un import propre à un groupe.
+  groupId       String?
+  group         CoparentGroup? @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  libelle       String
+  anneeScolaire String?
+  premiereNuit  String
+  derniereNuit  String
+  source        String
+  updatedAt     DateTime       @updatedAt
+
+  @@unique([countryCode, region, libelle, anneeScolaire, source, groupId])
+  @@index([countryCode, region])
+  @@index([groupId])
 }
