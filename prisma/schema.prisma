@@ -26,6 +26,8 @@ model User {
   /// Pays (ISO 3166-1 alpha-2) et fuseau (IANA) de résidence.
   countryCode     String?
   timeZone        String?
+  /// Consentement à l'assistant IA (avant le premier usage).
+  iaConsentLe     DateTime?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
@@ -545,4 +547,37 @@ model PositionPartagee {
 
   @@unique([groupId, memberId])
   @@index([finLe])
+}
+
+/// Conversation avec l'assistant IA (interrupteur ASSISTANT_IA) : visible du seul parent qui l'a écrite.
+model MessageIA {
+  id        String   @id @default(cuid())
+  groupId   String
+  memberId  String
+  /// « user » ou « assistant »
+  role      String
+  contenu   String
+  createdAt DateTime @default(now())
+
+  @@index([memberId, groupId, createdAt])
+}
+
+/// Consommation de l'assistant par groupe et par mois (plafond mensuel par famille).
+model UsageIA {
+  groupId String
+  /// « AAAA-MM »
+  mois    String
+  tokens  Int    @default(0)
+  appels  Int    @default(0)
+
+  @@id([groupId, mois])
+}
+
+/// Tickets « Écrire à une personne » : seulement l'heure, pour limiter les envois. Le contenu part par e-mail.
+model TicketSupport {
+  id        String   @id @default(cuid())
+  userId    String
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
 }

@@ -192,7 +192,10 @@
     "arreterPartageAvant": "Pour passer à l’annuel, arrêtez d’abord le partage.",
     "montantChange": "Le montant a changé. Vérifie-le avant de confirmer.",
     "dejaProgramme": "Un changement est déjà prévu.",
-    "lectureSeule": "Lecture seule : pour ajouter ou répondre, l’un de vous deux peut s’abonner dans Argent."
+    "lectureSeule": "Lecture seule : pour ajouter ou répondre, l’un de vous deux peut s’abonner dans Argent.",
+    "consentementIA": "Accepte d’abord les conditions de l’assistant.",
+    "plafondIA": "L’assistant a atteint la limite du mois pour cette famille.",
+    "iaIndisponible": "L’assistant ne répond pas pour le moment. Réessaie dans un moment."
   },
   "email": {
     "codeSujet": "Ton code {app} : {code}",
@@ -584,5 +587,30 @@
       "indisponible": "Ce navigateur ne donne pas la position.",
       "envoi": "Le partage n’a pas pu être envoyé. Réessaie."
     }
+  },
+  "assistant": {
+    "titre": "Assistant",
+    "intro": "L’assistant connaît ton planning, les enfants et vos comptes. {autre} ne voit pas cette conversation.",
+    "consentement": "Avant de commencer : tes questions et les données de ce groupe (planning, enfants, comptes, demandes) sont envoyées à notre prestataire d’IA pour préparer la réponse. Les infos de santé, les documents et la position ne sont jamais envoyés. La conversation est gardée 90 jours au plus, et tu peux l’effacer à tout moment.",
+    "accepter": "J’accepte",
+    "plafond": "L’assistant a atteint la limite du mois pour cette famille. Il revient le mois prochain.",
+    "avertissement": "L’IA peut se tromper. Elle ne remplace pas un avocat, un médiateur ou un médecin. En cas de danger, appelle les numéros ci-dessous.",
+    "effacer": "Effacer la conversation",
+    "jeCherche": "Je cherche…",
+    "taQuestion": "Ta question",
+    "poseTaQuestion": "Pose ta question",
+    "envoyer": "Envoyer",
+    "refus": "L’assistant ne peut pas répondre à cette question. Reformule-la, ou écris à une personne de l’équipe.",
+    "suggestions": {
+      "solde": "Combien on se doit, et pourquoi ?",
+      "relais": "Que dois-je préparer pour le prochain relais ?",
+      "refuser": "Comment refuser un échange sans me disputer ?",
+      "activites": "Qui paie les activités en garde alternée ?"
+    },
+    "ecrireEquipe": "Écrire à une personne de l’équipe",
+    "ticketIntro": "Quand l’assistant ne suffit pas, quelqu’un de l’équipe te répond.",
+    "tonMessage": "Ton message",
+    "envoyerTicket": "Envoyer",
+    "ticketReponse": "On te répond par e-mail, à l’adresse de ton compte."
   }
 }

@@ -192,7 +192,10 @@
     "arreterPartageAvant": "To switch to yearly, stop sharing first.",
     "montantChange": "The amount has changed. Check it before confirming.",
     "dejaProgramme": "A change is already scheduled.",
-    "lectureSeule": "Read-only: to add or answer anything, one of you can subscribe in Money."
+    "lectureSeule": "Read-only: to add or answer anything, one of you can subscribe in Money.",
+    "consentementIA": "Please accept the assistant’s terms first.",
+    "plafondIA": "The assistant has reached this month’s limit for this family.",
+    "iaIndisponible": "The assistant isn’t answering right now. Try again in a moment."
   },
   "email": {
     "codeSujet": "Your {app} code: {code}",
@@ -584,5 +587,30 @@
       "indisponible": "This browser doesn't provide location.",
       "envoi": "Sharing couldn't be sent. Try again."
     }
+  },
+  "assistant": {
+    "titre": "Assistant",
+    "intro": "The assistant knows your schedule, the children and your accounts. {autre} can’t see this conversation.",
+    "consentement": "Before you start: your questions and this group’s data (schedule, children, accounts, requests) are sent to our AI provider to prepare the answer. Health details, documents and location are never sent. The conversation is kept for 90 days at most, and you can delete it at any time.",
+    "accepter": "I agree",
+    "plafond": "The assistant has reached this month’s limit for this family. It will be back next month.",
+    "avertissement": "AI can make mistakes. It doesn’t replace a lawyer, a mediator or a doctor. If anyone is in danger, call the numbers below.",
+    "effacer": "Delete the conversation",
+    "jeCherche": "Looking…",
+    "taQuestion": "Your question",
+    "poseTaQuestion": "Ask your question",
+    "envoyer": "Send",
+    "refus": "The assistant can’t answer this question. Try rephrasing it, or write to someone on the team.",
+    "suggestions": {
+      "solde": "How much do we owe each other, and why?",
+      "relais": "What should I prepare for the next handover?",
+      "refuser": "How can I turn down a swap without an argument?",
+      "activites": "Who pays for activities in shared custody?"
+    },
+    "ecrireEquipe": "Write to someone on the team",
+    "ticketIntro": "When the assistant isn’t enough, someone on the team will answer you.",
+    "tonMessage": "Your message",
+    "envoyerTicket": "Send",
+    "ticketReponse": "We’ll reply by e-mail, to your account’s address."
   }
 }

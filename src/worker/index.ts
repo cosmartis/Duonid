@@ -26,7 +26,7 @@ const boss = new PgBoss({ connectionString: DATABASE_URL, schema: "pgboss" });
 export const QUEUES = { nettoyage: "nettoyage", vacances: "vacances", envois: "envois", mensuelles: "mensuelles", abonnements: "abonnements" } as const;
 
 /** Efface les codes de connexion de plus d'un jour et les sessions expirées ou fermées depuis 30 jours. */
-export async function nettoyage(now = new Date()): Promise<{ codes: number; sessions: number; appareils: number }> {
+export async function nettoyage(now = new Date()): Promise<{ codes: number; sessions: number; appareils: number; ia: number }> {
   const dayAgo = new Date(now.getTime() - 24 * 3600 * 1000);
   const monthAgo = new Date(now.getTime() - 30 * 24 * 3600 * 1000);
   const codes = await db.loginCode.deleteMany({ where: { createdAt: { lt: dayAgo } } });
@@ -35,7 +35,10 @@ export async function nettoyage(now = new Date()): Promise<{ codes: number; sess
   });
   const codesLien = await db.codeLien.deleteMany({ where: { createdAt: { lt: dayAgo } } });
   const appareils = await db.appareilReconnu.deleteMany({ where: { expiresAt: { lt: now } } });
-  return { codes: codes.count + codesLien.count, sessions: sessions.count, appareils: appareils.count };
+  // Conversations avec l'assistant : 90 jours au plus. Tickets : 30 jours (seulement l'heure).
+  const ia = await db.messageIA.deleteMany({ where: { createdAt: { lt: new Date(now.getTime() - 90 * 24 * 3600 * 1000) } } });
+  await db.ticketSupport.deleteMany({ where: { createdAt: { lt: monthAgo } } });
+  return { codes: codes.count + codesLien.count, sessions: sessions.count, appareils: appareils.count, ia: ia.count };
 }
 
 async function main() {

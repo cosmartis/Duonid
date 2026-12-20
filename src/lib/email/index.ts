@@ -14,6 +14,8 @@ export interface EmailMessage {
   html?: string;
   /** Catégorie, pour les limites et les statistiques (sans donnée personnelle). */
   kind: string;
+  /** Adresse de réponse (tickets d'aide). */
+  replyTo?: string;
   /** Clé qui évite un double envoi si la tâche est rejouée. */
   idempotencyKey?: string;
 }
@@ -59,6 +61,7 @@ export class BrevoSender implements EmailSender {
         textContent: message.text,
         htmlContent: message.html ?? `<pre style="font-family:inherit;white-space:pre-wrap">${escapeHtml(message.text)}</pre>`,
         tags: [message.kind],
+        ...(message.replyTo ? { replyTo: { email: message.replyTo } } : {}),
         ...(message.idempotencyKey ? { headers: { IdempotencyKey: message.idempotencyKey } } : {}),
       }),
       signal: AbortSignal.timeout(15_000),
