@@ -10,6 +10,8 @@ import * as auth from "@/server/auth";
 import * as planning from "@/server/planning";
 import * as liens from "@/server/liens";
 import * as enfants from "@/server/enfants";
+import * as argent from "@/server/argent";
+import * as releve from "@/server/releve";
 import { addDays, civilDateInZone } from "@/lib/dates";
 import type { SessionUser } from "@/server/auth";
 import { makeFamily, signIn, uniqueEmail } from "../support/helpers";
@@ -27,6 +29,9 @@ let ctx: {
   activiteId: string;
   devoirId: string;
   messageId: string;
+  depenseId: string;
+  remboursementId: string;
+  ticket: string;
 };
 
 beforeAll(async () => {
@@ -44,7 +49,19 @@ beforeAll(async () => {
   const devoirId = await enfants.ajouterDevoir(parent, groupId, { childId: view.groups[0].children[0].id, texte: "Lire", pourLe: dans10 });
   const { db } = await import("@/server/db");
   const messageId = (await db.message.findFirstOrThrow({ where: { groupId } })).id;
+  const depenseId = await argent.ajouterDepense(parent, groupId, {
+    libelle: "Cantine",
+    montant: "62,40",
+    devise: "EUR",
+    partAutreBp: 5000,
+    date: civilDateInZone(new Date(), "Europe/Paris"),
+    mensuelle: false,
+  });
+  const remboursementId = await argent.noterRemboursement(parent, groupId, { montant: "5", date: civilDateInZone(new Date(), "Europe/Paris") });
   ctx = {
+    depenseId,
+    remboursementId,
+    ticket: argent.lienTicket(depenseId, parent.sessionId),
     activiteId,
     devoirId,
     messageId,
@@ -64,6 +81,24 @@ type Call = (actor: SessionUser | null) => Promise<unknown>;
 
 /** Fonctions sur une ressource de famille : [nom, appel, les proches sont-ils refusés ?] */
 const GUARDED: Record<string, { call: Call; procheDenied: boolean }> = {
+  getArgent: { call: (a) => argent.getArgent(a, ctx.groupId), procheDenied: true },
+  ajouterDepense: {
+    call: (a) => argent.ajouterDepense(a, ctx.groupId, { libelle: "X", montant: "1", devise: "EUR", partAutreBp: 5000, date: "2026-01-05", mensuelle: false }),
+    procheDenied: true,
+  },
+  repondreDepense: { call: (a) => argent.repondreDepense(a, ctx.depenseId, true), procheDenied: true },
+  annulerDepense: { call: (a) => argent.annulerDepense(a, ctx.depenseId), procheDenied: true },
+  arreterMensuelle: { call: (a) => argent.arreterMensuelle(a, ctx.depenseId), procheDenied: true },
+  noterRemboursement: { call: (a) => argent.noterRemboursement(a, ctx.groupId, { montant: "1", date: "2026-01-05" }), procheDenied: true },
+  confirmerRemboursement: { call: (a) => argent.confirmerRemboursement(a, ctx.remboursementId, true), procheDenied: true },
+  lireTicket: {
+    call: (a) => {
+      const u = new URL(ctx.ticket, "http://x");
+      return argent.lireTicket(a, ctx.depenseId, u.searchParams.get("e")!, u.searchParams.get("s")!);
+    },
+    procheDenied: true,
+  },
+  creerReleve: { call: (a) => releve.creerReleve(a, ctx.groupId, "depenses", "2026-01-01", "2026-01-31"), procheDenied: true },
   getEnfants: { call: (a) => enfants.getEnfants(a, ctx.groupId), procheDenied: false },
   ajouterActivite: { call: (a) => enfants.ajouterActivite(a, ctx.groupId, { titre: "X", date: ctx.dans10, hebdo: false }), procheDenied: true },
   retirerActivite: { call: (a) => enfants.retirerActivite(a, ctx.activiteId), procheDenied: true },
@@ -144,6 +179,8 @@ const PUBLIC = new Set([
   "verifyLoginCode",
   "getSessionUser",
   "normalizeEmail",
+  // Fabrique un lien signé ; la lecture du ticket (lireTicket) est testée ci-dessus.
+  "lienTicket",
 ]);
 
 describe("accès interdit", () => {
@@ -187,7 +224,7 @@ describe("accès interdit", () => {
   });
 
   it("chaque fonction serveur exportée a son test d'accès", () => {
-    const exported = [...Object.entries(famille), ...Object.entries(auth), ...Object.entries(planning), ...Object.entries(liens), ...Object.entries(enfants)]
+    const exported = [...Object.entries(famille), ...Object.entries(auth), ...Object.entries(planning), ...Object.entries(liens), ...Object.entries(enfants), ...Object.entries(argent), ...Object.entries(releve)]
       .filter(([, v]) => typeof v === "function")
       .map(([k]) => k);
     const missing = exported.filter((k) => !(k in GUARDED) && !SELF_ONLY.has(k) && !PUBLIC.has(k));

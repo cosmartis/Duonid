@@ -588,3 +588,51 @@ h4 {
   font-size: 16px;
   font-weight: 600;
 }
+
+/* Argent */
+.bal {
+  padding: 22px 20px;
+  border-radius: 16px;
+  display: grid;
+  gap: 4px;
+}
+.bal p {
+  font-weight: 600;
+  margin: 0;
+}
+.bal .big {
+  font-family: var(--font-title);
+  font-size: 46px;
+  font-weight: 500;
+  line-height: 1.08;
+}
+.amt {
+  font-family: var(--font-title);
+  font-size: 18px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-align: end;
+}
+.tk {
+  inline-size: 46px;
+  block-size: 56px;
+  object-fit: cover;
+  border-radius: 9px;
+  flex: none;
+}
+.calc {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.calc li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.stack {
+  display: grid;
+  gap: 10px;
+}

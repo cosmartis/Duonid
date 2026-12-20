@@ -1,6 +1,5 @@
 import "server-only";
 import { z } from "zod";
-import type { Prisma } from "@/generated/prisma/client";
 import { db } from "./db";
 import { requireMember } from "./access";
 import { appendJournal } from "./journal";
@@ -9,7 +8,7 @@ import type { SessionUser } from "./auth";
 import { addDays, civilDateInZone, parseCivil, toEpochDay, type CivilDate } from "@/lib/dates";
 import { resoudrePlage } from "@/lib/planning/resolution";
 import { donneesAcceptees } from "./planning-donnees";
-import { planifierEnvoiMessage } from "@/worker/envois";
+import { messageAuAutre } from "./demandes-interne";
 
 /** Infos utiles proposées pour chaque enfant (libellés traduits ; valeurs libres). */
 export const CLES_INFOS = ["ecole", "allergies", "medecin", "vetements", "autre"] as const;
@@ -45,21 +44,6 @@ async function enfantDuGroupe(groupId: string, childId: string | null | undefine
   const c = await db.child.findFirst({ where: { id: childId, groupId, archivedAt: null } });
   if (!c) throw new ValidationError();
   return c;
-}
-
-/** Envoie un message d'information à l'autre parent (affiché dans l'appli, e-mail si l'adresse est connue). */
-async function messageAuAutre(
-  tx: Prisma.TransactionClient,
-  groupId: string,
-  auteurId: string,
-  type: string,
-  payload: Prisma.InputJsonObject,
-  urgent = false,
-) {
-  const m = await tx.message.create({ data: { groupId, auteurId, type, payload } });
-  const autre = await tx.groupMember.findFirst({ where: { groupId, role: "PARENT", removedAt: null, id: { not: auteurId } } });
-  if (autre) await planifierEnvoiMessage(tx, m.id, autre.id, urgent);
-  return m;
 }
 
 /* ------------------------------------------------------------------ */

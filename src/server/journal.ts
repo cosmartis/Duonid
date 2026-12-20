@@ -28,6 +28,15 @@ export type JournalType =
   | "devoir.rouvert"
   | "info.modifiee"
   | "message.envoye"
+  | "depense.proposee"
+  | "depense.acceptee"
+  | "depense.refusee"
+  | "depense.annulee"
+  | "depense.mensuelle_arretee"
+  | "depense.occurrence"
+  | "remboursement.note"
+  | "remboursement.confirme"
+  | "remboursement.conteste"
   | "vacances.ajoutees"
   | "vacances.importees";
 

@@ -2,7 +2,8 @@ import "server-only";
 import { db } from "./db";
 import { appendJournal } from "./journal";
 import { ValidationError } from "./errors";
-import { annulerEnvois } from "@/worker/envois";
+import type { Prisma } from "@/generated/prisma/client";
+import { annulerEnvois, planifierEnvoiMessage } from "@/worker/envois";
 
 /**
  * Réponse d'un parent à une demande (après vérification de son identité par l'appelant).
@@ -30,4 +31,19 @@ export async function annulerLiensDuMembre(memberId: string): Promise<void> {
   await db.reponseLien.updateMany({ where: { memberId, revokedAt: null }, data: { revokedAt: new Date() } });
   await db.envoi.updateMany({ where: { memberId, envoyeLe: null, annuleLe: null }, data: { annuleLe: new Date() } });
   await db.appareilReconnu.deleteMany({ where: { memberId } });
+}
+
+/** Envoie un message d'information à l'autre parent (affiché dans l'appli, e-mail si l'adresse est connue). */
+export async function messageAuAutre(
+  tx: Prisma.TransactionClient,
+  groupId: string,
+  auteurId: string,
+  type: string,
+  payload: Prisma.InputJsonObject,
+  urgent = false,
+) {
+  const m = await tx.message.create({ data: { groupId, auteurId, type, payload } });
+  const autre = await tx.groupMember.findFirst({ where: { groupId, role: "PARENT", removedAt: null, id: { not: auteurId } } });
+  if (autre) await planifierEnvoiMessage(tx, m.id, autre.id, urgent);
+  return m;
 }

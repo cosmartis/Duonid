@@ -26,6 +26,8 @@ export async function readCode(to: string): Promise<string> {
 }
 
 export async function login(page: Page, address: string) {
+  // Chaque test a sa propre adresse IP simulée : la limite d'envoi de codes par IP reste active.
+  await page.setExtraHTTPHeaders({ "x-forwarded-for": `10.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}` });
   await page.goto("/connexion");
   await page.getByLabel("Ton e-mail").fill(address);
   await page.getByRole("button", { name: "Recevoir mon code" }).click();

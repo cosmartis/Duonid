@@ -127,3 +127,23 @@ export function formatMoney(m: Money, locale: string): string {
     m.amount / 10 ** digits,
   );
 }
+
+/**
+ * Lit un montant saisi (« 62,40 », « 62.40 », « 1 250 ») en plus petite unité de la devise.
+ * Refuse plus de décimales que la devise n'en a (ISO 4217). Retourne null si la saisie n'est pas un montant.
+ */
+export function parseMontant(saisie: string, currency: CurrencyCode): number | null {
+  const s = saisie.replace(/[\s\u00a0\u202f']/g, "");
+  const m = /^(\d{1,9})(?:[.,](\d+))?$/.exec(s);
+  if (!m) return null;
+  const digits = currencyDigits(currency);
+  const frac = m[2] ?? "";
+  if (frac.length > digits) return null;
+  return Number(m[1]) * 10 ** digits + Number(frac.padEnd(digits, "0") || "0");
+}
+
+/** Saisie d'un taux de change : décimal positif, point ou virgule. */
+export function parseTaux(saisie: string): string | null {
+  const s = saisie.trim().replace(",", ".");
+  return /^\d{1,6}(\.\d{1,10})?$/.test(s) && Number(s) > 0 ? s : null;
+}
