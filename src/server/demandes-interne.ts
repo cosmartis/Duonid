@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "./db";
+import { exigerEcriture } from "./ecriture";
 import { appendJournal } from "./journal";
 import { ValidationError } from "./errors";
 import type { Prisma } from "@/generated/prisma/client";
@@ -14,6 +15,7 @@ export async function repondreCommeMembre(memberId: string, demandeId: string, a
   if (!d) throw new ValidationError("erreurs.lienInvalide");
   if (d.proposeeParId === memberId) throw new ValidationError("erreurs.reponsePropre");
   if (d.statut !== "PROPOSEE") throw new ValidationError("erreurs.dejaRepondu");
+  await exigerEcriture(d.groupId);
   const statut = accepte ? "ACCEPTEE" : "REFUSEE";
   await db.$transaction(async (tx) => {
     const r = await tx.planningDemande.updateMany({

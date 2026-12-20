@@ -76,9 +76,12 @@ model CoparentGroup {
   storageRegion String   @default("eu")
   /// Région scolaire (en France : zone A, B ou C). Vide = vacances saisies à la main.
   schoolRegion  String?
+  /// Fin de l'essai gratuit (sans carte), calculée à la création selon le pays.
+  essaiFin      DateTime?
   createdAt     DateTime @default(now())
 
   members   GroupMember[]
+  abonnements Abonnement[]
   children  Child[]
   journal   JournalEntry[]
   demandes  PlanningDemande[]
@@ -449,4 +452,78 @@ model Remboursement {
   createdAt   DateTime      @default(now())
 
   @@index([groupId, statut])
+}
+
+/// Abonnement (section 7). Couvre un groupe : formule famille payée par un parent,
+/// ou deux formules « parent » à moitié prix, une par parent.
+enum FormuleAbonnement {
+  FAMILLE_MENSUEL
+  PARENT_MENSUEL
+  FAMILLE_ANNUEL
+}
+
+enum StatutAbonnement {
+  /// Paiement ouvert, pas encore confirmé.
+  EN_ATTENTE
+  /// Accepté, démarre à `debutPrevu` (fin de la formule précédente) : jamais de double paiement.
+  PROGRAMME
+  ACTIF
+  TERMINE
+}
+
+model Abonnement {
+  id            String            @id @default(cuid())
+  groupId       String
+  group         CoparentGroup     @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  /// Membre qui paie.
+  memberId      String
+  formule       FormuleAbonnement
+  /// Prix de la formule dans la plus petite unité de la devise, au moment de l'accord.
+  montant       Int
+  devise        String
+  /// Pays de résidence du payeur (prix et taxes).
+  pays          String
+  statut        StatutAbonnement  @default(EN_ATTENTE)
+  debutPrevu    DateTime?
+  debutPeriode  DateTime?
+  finPeriode    DateTime?
+  /// Arrêt demandé : l'accès reste jusqu'à la fin de la période payée.
+  arretFinPeriode Boolean         @default(false)
+  arretDemandeLe DateTime?
+  /// Proposition de partage à 3,50 € chacun (formule famille mensuelle seulement).
+  partageProposeLe DateTime?
+  /// Abonnement remplacé par celui-ci (passage à l'annuel, partage, retour à la formule famille).
+  remplaceId    String?
+  fournisseur   String
+  clientId      String?
+  fournisseurId String?           @unique
+  /// E-mail de préavis avant le renouvellement annuel, pour la période en cours.
+  preavisEnvoyeLe DateTime?
+  termineLe     DateTime?
+  createdAt     DateTime          @default(now())
+
+  paiements PaiementAbonnement[]
+
+  @@index([groupId, statut])
+}
+
+/// Paiements reçus : ajoutés, jamais réécrits. Un remboursement crée une nouvelle ligne (montant négatif).
+model PaiementAbonnement {
+  id           String     @id @default(cuid())
+  abonnementId String
+  abonnement   Abonnement @relation(fields: [abonnementId], references: [id], onDelete: Cascade)
+  montant      Int
+  devise       String
+  /// Référence du fournisseur (facture, remboursement) : un seul effet par référence.
+  reference    String     @unique
+  periodeDebut DateTime?
+  periodeFin   DateTime?
+  createdAt    DateTime   @default(now())
+}
+
+/// Événements de paiement déjà traités : un webhook reçu deux fois n'a qu'un effet.
+model EvenementPaiement {
+  id       String   @id
+  type     String
+  recuLe   DateTime @default(now())
 }

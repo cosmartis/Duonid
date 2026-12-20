@@ -3,6 +3,7 @@ import { annulerLiensDuMembre } from "./demandes-interne";
 import { z } from "zod";
 import { parsePhoneNumberFromString, type CountryCode } from "libphonenumber-js";
 import { db } from "./db";
+import { exigerEcriture } from "./ecriture";
 import { requireMember } from "./access";
 import { appendJournal } from "./journal";
 import { normalizeEmail, type SessionUser } from "./auth";
@@ -101,7 +102,13 @@ export async function createFamily(actorIn: SessionUser | null, raw: CreateFamil
       },
     });
     const group = await tx.coparentGroup.create({
-      data: { countryCode: country, timeZone, currency: pays.devise!, storageRegion: "eu" },
+      data: {
+        countryCode: country,
+        timeZone,
+        currency: pays.devise!,
+        storageRegion: "eu",
+        essaiFin: new Date(Date.now() + (pays.prix?.essaiJours ?? 0) * 86_400_000),
+      },
     });
     const me = await tx.groupMember.create({
       data: { groupId: group.id, role: "PARENT", userId: actor.id, joinedAt: new Date() },
@@ -251,6 +258,7 @@ export async function setMyName(actorIn: SessionUser | null, name: string): Prom
 
 export async function addChild(actor: SessionUser | null, groupId: string, name: string): Promise<string> {
   const me = await requireMember(actor, groupId, "famille.gerer");
+  await exigerEcriture(groupId);
   const displayName = cleanName(name);
   return db.$transaction(async (tx) => {
     const c = await tx.child.create({ data: { groupId, displayName } });
@@ -349,6 +357,7 @@ export async function inviteProche(
   input: { name: string; relation: string; email: string },
 ): Promise<string> {
   const me = await requireMember(actor, groupId, "proches.gerer");
+  await exigerEcriture(groupId);
   const name = cleanName(input.name);
   const relation = input.relation.trim().slice(0, 40);
   const email = normalizeEmail(input.email);

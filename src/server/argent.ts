@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "./db";
+import { exigerEcriture } from "./ecriture";
 import { requireMember } from "./access";
 import { appendJournal } from "./journal";
 import { NotFoundError, UnauthenticatedError, ValidationError } from "./errors";
@@ -142,6 +143,7 @@ export interface NouvelleDepense {
 
 export async function ajouterDepense(actor: SessionUser | null, groupId: string, input: NouvelleDepense) {
   const me = await requireMember(actor, groupId, "famille.gerer");
+  await exigerEcriture(groupId);
   const { g, parents } = await parentsEtGroupe(groupId);
   const libelle = input.libelle.trim().slice(0, 40);
   if (!libelle) throw new ValidationError("erreurs.libelleRequis");
@@ -210,6 +212,7 @@ export async function repondreDepense(actor: SessionUser | null, depenseId: stri
   const d = await db.depense.findUnique({ where: { id: depenseId } });
   if (!d) throw new NotFoundError();
   const me = await requireMember(actor, d.groupId, "famille.gerer");
+  await exigerEcriture(d.groupId);
   if (d.payeParId === me.id) throw new ValidationError("erreurs.reponsePropre");
   if (d.statut !== "PROPOSEE") throw new ValidationError("erreurs.dejaRepondu");
   const montantGroupe = accepte ? (d.devise === d.deviseGroupe ? d.montant : convert(d.montant, d.devise, d.deviseGroupe, d.taux!)) : null;
@@ -255,6 +258,7 @@ export async function arreterMensuelle(actor: SessionUser | null, depenseId: str
 /** Remboursement noté à la main par celui qui paie. Il compte quand celui qui reçoit le confirme. */
 export async function noterRemboursement(actor: SessionUser | null, groupId: string, input: { montant: string; date: string }) {
   const me = await requireMember(actor, groupId, "famille.gerer");
+  await exigerEcriture(groupId);
   const { g, parents } = await parentsEtGroupe(groupId);
   const autre = parents.find((p) => p.id !== me.id);
   if (!autre) throw new ValidationError();

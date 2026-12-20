@@ -37,6 +37,11 @@ export type JournalType =
   | "remboursement.note"
   | "remboursement.confirme"
   | "remboursement.conteste"
+  | "abonnement.partage_propose"
+  | "abonnement.passage_annuel"
+  | "abonnement.reprise_famille"
+  | "abonnement.arret_demande"
+  | "abonnement.repris"
   | "vacances.ajoutees"
   | "vacances.importees";
 

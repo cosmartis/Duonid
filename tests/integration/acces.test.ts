@@ -12,6 +12,7 @@ import * as liens from "@/server/liens";
 import * as enfants from "@/server/enfants";
 import * as argent from "@/server/argent";
 import * as releve from "@/server/releve";
+import * as abonnement from "@/server/abonnement";
 import { addDays, civilDateInZone } from "@/lib/dates";
 import type { SessionUser } from "@/server/auth";
 import { makeFamily, signIn, uniqueEmail } from "../support/helpers";
@@ -32,6 +33,7 @@ let ctx: {
   depenseId: string;
   remboursementId: string;
   ticket: string;
+  abonnementId: string;
 };
 
 beforeAll(async () => {
@@ -58,7 +60,9 @@ beforeAll(async () => {
     mensuelle: false,
   });
   const remboursementId = await argent.noterRemboursement(parent, groupId, { montant: "5", date: civilDateInZone(new Date(), "Europe/Paris") });
+  const abonnementId = (await abonnement.souscrire(parent, groupId, "FAMILLE_MENSUEL")).split("/").pop()!;
   ctx = {
+    abonnementId,
     depenseId,
     remboursementId,
     ticket: argent.lienTicket(depenseId, parent.sessionId),
@@ -81,6 +85,16 @@ type Call = (actor: SessionUser | null) => Promise<unknown>;
 
 /** Fonctions sur une ressource de famille : [nom, appel, les proches sont-ils refusés ?] */
 const GUARDED: Record<string, { call: Call; procheDenied: boolean }> = {
+  getAbonnement: { call: (a) => abonnement.getAbonnement(a, ctx.groupId), procheDenied: true },
+  souscrire: { call: (a) => abonnement.souscrire(a, ctx.groupId, "FAMILLE_MENSUEL"), procheDenied: true },
+  payerFactice: { call: (a) => abonnement.payerFactice(a, ctx.abonnementId), procheDenied: true },
+  proposerPartage: { call: (a) => abonnement.proposerPartage(a, ctx.groupId), procheDenied: true },
+  apercuAnnuel: { call: (a) => abonnement.apercuAnnuel(a, ctx.groupId), procheDenied: true },
+  passerAnnuel: { call: (a) => abonnement.passerAnnuel(a, ctx.groupId, 6500), procheDenied: true },
+  reprendreFamille: { call: (a) => abonnement.reprendreFamille(a, ctx.groupId), procheDenied: true },
+  arreterAbonnement: { call: (a) => abonnement.arreterAbonnement(a, ctx.groupId), procheDenied: true },
+  reprendreAbonnement: { call: (a) => abonnement.reprendreAbonnement(a, ctx.groupId), procheDenied: true },
+  portailClient: { call: (a) => abonnement.portailClient(a, ctx.groupId), procheDenied: true },
   getArgent: { call: (a) => argent.getArgent(a, ctx.groupId), procheDenied: true },
   ajouterDepense: {
     call: (a) => argent.ajouterDepense(a, ctx.groupId, { libelle: "X", montant: "1", devise: "EUR", partAutreBp: 5000, date: "2026-01-05", mensuelle: false }),
@@ -181,6 +195,8 @@ const PUBLIC = new Set([
   "normalizeEmail",
   // Fabrique un lien signé ; la lecture du ticket (lireTicket) est testée ci-dessus.
   "lienTicket",
+  // Fournisseur de paiement configuré (aucune donnée).
+  "getPaiement",
 ]);
 
 describe("accès interdit", () => {
@@ -224,7 +240,7 @@ describe("accès interdit", () => {
   });
 
   it("chaque fonction serveur exportée a son test d'accès", () => {
-    const exported = [...Object.entries(famille), ...Object.entries(auth), ...Object.entries(planning), ...Object.entries(liens), ...Object.entries(enfants), ...Object.entries(argent), ...Object.entries(releve)]
+    const exported = [...Object.entries(famille), ...Object.entries(auth), ...Object.entries(planning), ...Object.entries(liens), ...Object.entries(enfants), ...Object.entries(argent), ...Object.entries(releve), ...Object.entries(abonnement)]
       .filter(([, v]) => typeof v === "function")
       .map(([k]) => k);
     const missing = exported.filter((k) => !(k in GUARDED) && !SELF_ONLY.has(k) && !PUBLIC.has(k));

@@ -133,9 +133,25 @@ export function texteMessage(locale: string, type: string, p: Record<string, unk
     }
     case "remboursement":
       return t("remboursement", { auteur, montant: formatMoney({ amount: Number(p.montant), currency: String(p.devise) }, locale) });
+    case "abonnement": {
+      const m = p.montant !== undefined ? formatMoney({ amount: Number(p.montant), currency: String(p.devise) }, locale) : "";
+      return t("abonnement", { auteur, cas: String(p.cas ?? ""), montant: m, date: date(typeof p.le === "string" ? p.le.slice(0, 10) : null) });
+    }
     default:
       return "";
   }
+}
+
+export function emailPreavis(v: { locale: string; to: string; montant: number; devise: string; le: Date; timeZone: string; url: string; app: string; idempotencyKey: string }): EmailMessage {
+  const t = traducteur(v.locale, "email");
+  const valeurs = {
+    app: v.app,
+    url: v.url,
+    montant: formatMoney({ amount: v.montant, currency: v.devise }, v.locale),
+    date: new Intl.DateTimeFormat(v.locale, { timeZone: v.timeZone, day: "numeric", month: "long", year: "numeric" }).format(v.le),
+  };
+  const text = t("preavisCorps", valeurs);
+  return { to: v.to, kind: "preavis", subject: t("preavisSujet", valeurs), text, html: html(text, v.url, t("preavisBouton", valeurs)), idempotencyKey: v.idempotencyKey };
 }
 
 export function emailMessage(v: {

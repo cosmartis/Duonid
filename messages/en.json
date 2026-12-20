@@ -182,7 +182,17 @@
     "dateFuture": "Choose today or a past date.",
     "tauxRequis": "Enter the exchange rate, for example 0.92.",
     "ticketTaille": "The photo is larger than 10 MB.",
-    "ticketType": "Send a JPEG, PNG or HEIC photo."
+    "ticketType": "Send a JPEG, PNG or HEIC photo.",
+    "paysSansPrix": "The subscription isn't available in your country yet.",
+    "dejaAbonne": "You already have a subscription for these children.",
+    "dejaCouvert": "The family subscription is already paid.",
+    "partageNonPropose": "The parent who pays needs to suggest sharing first.",
+    "partageMensuel": "Sharing is only available on the monthly plan.",
+    "pasAbonne": "No active subscription.",
+    "arreterPartageAvant": "To switch to yearly, stop sharing first.",
+    "montantChange": "The amount has changed. Check it before confirming.",
+    "dejaProgramme": "A change is already scheduled.",
+    "lectureSeule": "Read-only: to add or answer anything, one of you can subscribe in Money."
   },
   "email": {
     "codeSujet": "Your {app} code: {code}",
@@ -195,7 +205,10 @@
     "codeLienCorps": "Your code to confirm your email: {code}\n\nIt is valid for 10 minutes. If you didn’t ask for it, ignore this message.",
     "infoSujet": "{auteur} sent you a message on {app}",
     "infoCorps": "Hello,\n\n{texte}\n\nOpen {app}: {url}\n\nDon’t want emails from {app} any more? {stop}",
-    "infoBouton": "Open {app}"
+    "infoBouton": "Open {app}",
+    "preavisSujet": "Your {app} subscription renews on {date}",
+    "preavisCorps": "Hello,\n\nYour yearly {app} subscription will renew on {date}, for {montant}.\n\nYou can cancel before then in a few clicks: {url}\n\nIf you do nothing, it continues and you keep everything.",
+    "preavisBouton": "View my subscription"
   },
   "planning": {
     "titre": "Schedule",
@@ -374,7 +387,8 @@
     "arrives": "{auteur} confirms everyone arrived safely ({enfants}).",
     "nouvelles": "{auteur} is asking for news: is everything all right for {enfants}?",
     "depense": "{auteur} added an expense: {libelle}, {montant}. Your share: {part}. Accept or decline it in the app.",
-    "remboursement": "{auteur} says they paid you back {montant}. Confirm you received it in the app."
+    "remboursement": "{auteur} says they paid you back {montant}. Confirm you received it in the app.",
+    "abonnement": "{cas, select, propose {{auteur} suggests sharing the subscription: {montant} per month each. Open Money to accept.} moitie {{auteur} now pays half of the subscription. Your share becomes {montant} per month from {date}.} arrete {{auteur} stopped sharing the subscription. Your data stays available. You can continue alone at {montant} per month from Money.} other {}}"
   },
   "enfants": {
     "titre": "Children",
@@ -514,5 +528,46 @@
     "au": "To",
     "telecharger": "Download the PDF",
     "releveAide": "With the time each message was sent, read and answered. This statement helps keep a record; it is not certified."
+  },
+  "abonnement": {
+    "titre": "Subscription",
+    "essai": "Free trial until {date}. No card, no commitment.",
+    "lecture": "Read-only: your data stays visible and can be exported. To add or answer anything, one of you can subscribe.",
+    "parMois": "Per month, for the whole family. {nom} gets everything without paying.",
+    "parAn": "Per year, for the whole family. {nom} gets everything without paying. You'll get an email before it renews.",
+    "chacun": "{montant} each",
+    "partageTexte": "Per month. You share the {total} subscription.",
+    "autrePaie": "{nom} pays {montant} per {intervalle, select, year {year} other {month}}. You get everything, even if you don't contribute.",
+    "autrePaieMoitie": "{nom} pays half of the subscription, {montant} per month.",
+    "partagePropose": "{nom} suggests sharing the subscription: {montant} per month each.",
+    "payerMoitie": "Pay half, {montant}",
+    "sabonnerMensuel": "Subscribe: {montant} per month",
+    "sabonnerAnnuel": "Yearly: {annuel} instead of {douzeMois}",
+    "annuelAide": "Paid once a year by one parent. Sharing is only available on the monthly plan.",
+    "passerAnnuel": "Switch to yearly: {annuel} instead of {douzeMois}",
+    "passerAnnuelDetail": "You'll pay {montant} on {date}, when the month you've paid for ends. Nothing else is charged.",
+    "confirmerAnnuel": "Confirm the switch to yearly",
+    "proposerPartage": "Suggest {montant} each",
+    "propositionEnvoyee": "Suggestion sent",
+    "autreSansCompte": "{nom} needs to create an account first to pay their half.",
+    "arreterPartage": "Stop sharing",
+    "annuelApresPartage": "To switch to yearly, stop sharing first.",
+    "partageArrete": "{nom} stopped sharing. Nothing goes up without your consent: if you do nothing, your share ends with your current period.",
+    "continuerSeul": "Continue alone at {montant} per month",
+    "continuerSeulOk": "You'll move to {montant} per month on {date}.",
+    "programme": "From {date}: {montant} per {intervalle, select, year {year} other {month}}.",
+    "arretPrevu": "Your subscription ends on {date}. After that, your data stays read-only for both of you.",
+    "reprendre": "Keep my subscription",
+    "arreter": "Cancel my subscription",
+    "arreterDetail": "You keep everything until {date}. After that, you both keep read access and export.",
+    "confirmerArret": "Confirm cancellation",
+    "portail": "Payment method and invoices",
+    "merci": "Thank you! Your subscription is set up.",
+    "factice": "Test payment",
+    "facticeDetail": "Test version: no card needed and no money changes hands.",
+    "facticeMontant": "{montant} per {intervalle, select, year {year} other {month}}",
+    "facticeEssai": "Nothing is charged before the trial ends on {date}.",
+    "facticePayer": "Confirm test payment",
+    "retour": "Back"
   }
 }
