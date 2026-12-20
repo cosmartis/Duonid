@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { requireUser } from "@/server/session";
 import { getFamilyView } from "@/server/famille";
 import { Tabs } from "@/components/Tabs";
+import { BrandIcon } from "@/components/Brand";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const user = await requireUser();
@@ -13,7 +14,10 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="shell">
       <header className="top">
-        <Link className="lk" href="/famille">
+        <Link href="/" aria-label={t("ceSoir")}>
+          <BrandIcon />
+        </Link>
+        <Link className="lk" href="/famille" style={{ marginInlineStart: "auto" }}>
           {t("maFamille")}
         </Link>
         <Link className="lk" href="/reglages">

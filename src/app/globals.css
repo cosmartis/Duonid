@@ -322,3 +322,16 @@ details > summary::-webkit-details-marker {
 .num {
   font: 500 28px/1 var(--font-title);
 }
+
+.brand-logo {
+  block-size: auto;
+  max-inline-size: 100%;
+}
+/* Le texte du logo est bleu foncé : en mode sombre, il garde un fond clair pour rester lisible. */
+@media (prefers-color-scheme: dark) {
+  .brand-logo {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 8px 12px;
+  }
+}

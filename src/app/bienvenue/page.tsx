@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { requireUser } from "@/server/session";
 import { countryOptions, guessCountry, localeOptions } from "@/server/options";
 import { OnboardingForm } from "./OnboardingForm";
+import { Logo } from "@/components/Brand";
 
 export default async function BienvenuePage() {
   const user = await requireUser();
@@ -12,6 +13,7 @@ export default async function BienvenuePage() {
   return (
     <main className="shell">
       <div className="pad">
+        <Logo width={180} />
         <h1>{t("titre")}</h1>
         <p className="soft">{t("intro")}</p>
         <OnboardingForm
