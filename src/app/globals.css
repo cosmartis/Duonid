@@ -1,26 +1,324 @@
 @import "tailwindcss";
 
+/*
+ * Design validé (CLAUDE.md, section 5). Couleurs claires et sombres.
+ * Propriétés logiques partout (inline/block) pour l'écriture de droite à gauche.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #161417);
+  --ink: light-dark(#1b181c, #f2eff1);
+  --soft: light-dark(#68616a, #aaa2aa);
+  --card: light-dark(#f6f4f5, #211e22);
+  --line: light-dark(#e3dfe3, #353036);
+  --me: light-dark(#cdc5ea, #a69ccf);
+  --ex: light-dark(#f3ddb8, #d6bd92);
+  --on-color: #241f2c;
+  --go: light-dark(#1b181c, #f2eff1);
+  --goink: light-dark(#ffffff, #1b181c);
+  --err: light-dark(#8a1f12, #ff9d8a);
+  --hero: linear-gradient(
+    165deg,
+    light-dark(#a9c4b3, #2b4a3b) 0%,
+    light-dark(#cfdad3, #26332d) 48%,
+    light-dark(#e6e8e7, #232526) 100%
+  );
+  --hero-soft: light-dark(#3d4a43, #b3beb8);
+  --hero-line: light-dark(#24382e33, #ffffff26);
+  /* Polices hébergées chez nous ; polices de remplacement par écriture. */
+  --font-title: "Newsreader", Georgia, "Noto Serif", "Noto Naskh Arabic", serif;
+  --font-text: "Instrument Sans", system-ui, "Noto Sans", "Noto Sans Arabic", "Segoe UI", sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  min-width: 0;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  height: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.45 var(--font-text);
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-title);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+h1 { font-size: 32px; }
+h2 { font-size: 27px; }
+h3 { font-size: 20px; margin-block-end: 8px; }
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid #3a6fd8;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* --- Coque de l'application ------------------------------------------- */
+.shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  max-inline-size: 560px;
+  margin-inline: auto;
+  background: var(--bg);
+}
+.shell > main {
+  flex: 1;
+}
+.tabs {
+  position: sticky;
+  inset-block-end: 0;
+  display: flex;
+  border-block-start: 1px solid var(--line);
+  background: var(--bg);
+  padding: 4px 2px calc(4px + env(safe-area-inset-bottom, 0px));
+}
+.tabs a {
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-block-size: 52px;
+  padding-block: 6px;
+  font-size: 12px;
+  color: var(--ink);
+  text-decoration: none;
+  text-align: center;
+}
+.tabs svg {
+  inline-size: 24px;
+  block-size: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tabs a[aria-current="page"] {
+  font-weight: 700;
+}
+.tabs a[aria-current="page"] svg {
+  fill: var(--me);
+}
+
+.hero {
+  display: grid;
+  gap: 20px;
+  padding: 26px 20px 22px;
+  background: var(--hero);
+  color: var(--ink);
+  --soft: var(--hero-soft);
+  --line: var(--hero-line);
+}
+.hero h2 {
+  font-size: 40px;
+  text-wrap: balance;
+}
+.hd {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 18px 6px;
+}
+.pad {
+  display: grid;
+  gap: 16px;
+  padding: 18px 18px 26px;
+}
+.fam {
+  gap: 30px;
+}
+.row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 12px;
+  border-block-start: 1px solid var(--line);
+}
+.it {
+  flex: 1;
+  display: grid;
+}
+.soft {
+  color: var(--soft);
+  font-size: 14px;
+}
+.err {
+  color: var(--err);
+  font-weight: 600;
+}
+.ok {
+  font-weight: 600;
+}
+
+/* --- Boutons ----------------------------------------------------------- */
+.go,
+.alt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 52px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  text-align: center;
+}
+.go {
+  background: var(--go);
+  color: var(--goink);
+}
+.alt {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+.go:disabled,
+.alt:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.wide {
+  inline-size: 100%;
+}
+.lk {
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  padding-inline: 4px;
+  border: 0;
+  background: none;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+
+/* --- Formulaires ------------------------------------------------------- */
+.form {
+  display: grid;
+  gap: 14px;
+}
+.form label {
+  display: grid;
+  gap: 5px;
+  font-weight: 600;
+  font-size: 15px;
+}
+.form input,
+.form select {
+  inline-size: 100%;
+  min-block-size: 50px;
+  padding: 8px 13px;
+  border: 1.5px solid var(--line);
+  border-radius: 9px;
+  background: var(--bg);
+  font-size: 17px;
+}
+.form fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+.form legend {
+  font: 500 20px/1.1 var(--font-title);
+  margin-block-end: 8px;
+}
+.inline {
+  display: flex;
+  gap: 8px;
+  align-items: end;
+}
+.inline > label {
+  flex: 1;
+}
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+.sheet {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  margin-block-start: 8px;
+  border-radius: 12px;
+  background: var(--card);
+}
+.chip {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--me);
+  color: var(--on-color);
+  font-size: 13px;
+  font-weight: 600;
+}
+.center {
+  min-block-size: 100dvh;
+  display: grid;
+  align-content: center;
+  max-inline-size: 440px;
+  margin-inline: auto;
+  padding: 24px 18px;
+  gap: 18px;
+}
+.num {
+  font: 500 28px/1 var(--font-title);
 }

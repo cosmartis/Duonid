@@ -1,0 +1,59 @@
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
+import { requireUser } from "@/server/session";
+import { listSessions } from "@/server/auth";
+import { countryOptions, localeOptions } from "@/server/options";
+import { logoutAction, revokeOthersAction, revokeSessionAction } from "@/server/actions/auth";
+import { OneClick } from "../famille/EditSheet";
+import { LocaleForm, ResidenceForm } from "./ReglagesForms";
+
+export default async function ReglagesPage() {
+  const user = await requireUser();
+  const locale = await getLocale();
+  const t = await getTranslations("reglages");
+  const format = await getFormatter();
+  const sessions = await listSessions(user);
+  return (
+    <div className="pad fam">
+      <h2>{t("titre")}</h2>
+      <section>
+        <LocaleForm locales={localeOptions(locale)} current={locale} />
+      </section>
+      <section>
+        <ResidenceForm countries={countryOptions(locale)} country={user.countryCode} zone={user.timeZone} />
+      </section>
+      <section>
+        <h3>{t("sessions")}</h3>
+        <p className="soft">{t("sessionsInfo")}</p>
+        {sessions.map((s) => (
+          <div className="row" key={s.id}>
+            <div className="it">
+              <b>{s.device ?? t("appareilInconnu")}</b>
+              <span className="soft">
+                {s.id === user.sessionId
+                  ? t("cetAppareil")
+                  : t("vuLe", {
+                      date: format.dateTime(s.lastSeenAt, { dateStyle: "medium", timeStyle: "short", timeZone: user.timeZone ?? undefined }),
+                    })}
+              </span>
+            </div>
+            {s.id !== user.sessionId ? (
+              <OneClick action={revokeSessionAction} fields={{ sessionId: s.id }} label={t("fermerSession")} />
+            ) : null}
+          </div>
+        ))}
+        {sessions.length > 1 ? (
+          <form action={revokeOthersAction}>
+            <button className="alt wide" type="submit">
+              {t("fermerAutres")}
+            </button>
+          </form>
+        ) : null}
+      </section>
+      <form action={logoutAction}>
+        <button className="go wide" type="submit">
+          {t("deconnexion")}
+        </button>
+      </form>
+    </div>
+  );
+}

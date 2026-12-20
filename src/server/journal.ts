@@ -1,0 +1,26 @@
+import "server-only";
+import type { Prisma } from "@/generated/prisma/client";
+
+/** Types d'événements du journal (étape 1). */
+export type JournalType =
+  | "groupe.cree"
+  | "parent.invite"
+  | "parent.prenom_saisi"
+  | "parent.contact_modifie"
+  | "parent.rejoint"
+  | "enfant.ajoute"
+  | "enfant.renomme"
+  | "enfant.archive"
+  | "proche.invite"
+  | "proche.retire";
+
+/** Ajoute une ligne au journal. Il n'existe aucune fonction pour en modifier ou en effacer une. */
+export async function appendJournal(
+  tx: Prisma.TransactionClient,
+  groupId: string,
+  actorId: string | null,
+  type: JournalType,
+  payload: Prisma.InputJsonObject,
+): Promise<void> {
+  await tx.journalEntry.create({ data: { groupId, actorId, type, payload } });
+}
