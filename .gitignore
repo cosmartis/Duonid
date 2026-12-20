@@ -45,4 +45,10 @@ next-env.d.ts
 
 # prisma (client généré)
 /src/generated/
+
+# worker compilé, boîte e-mail factice, rapports de tests
+/dist
+/.outbox
+/test-results
+/playwright-report
 wordpress/dist/

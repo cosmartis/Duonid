@@ -1,0 +1,34 @@
+{
+  "code": "US",
+  "etat": "ferme",
+  "vague": 4,
+  "langues": [
+    "en-US"
+  ],
+  "languesSource": {
+    "source": "Hamid, CLAUDE.md section 4 bis (ordre d'ouverture)",
+    "verifieLe": "2026-12-20"
+  },
+  "devise": "USD",
+  "deviseSource": {
+    "source": "ISO 4217 liste officielle (paquet currency-codes, contrôlé par tests/unit/pays.test.ts)",
+    "verifieLe": "2026-12-20"
+  },
+  "premierJourSemaine": null,
+  "urgences": [],
+  "vacances": null,
+  "joursFeries": null,
+  "envois": null,
+  "prix": null,
+  "taxe": null,
+  "moyensPaiement": null,
+  "legal": null,
+  "fonctions": {
+    "SANTE": false,
+    "PAIEMENT_PARENTS": false,
+    "ASSISTANT_IA": false,
+    "AFFILIATION": false,
+    "DOCUMENTS": false,
+    "POSITION": false
+  }
+}

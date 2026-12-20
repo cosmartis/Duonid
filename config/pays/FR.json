@@ -1,0 +1,84 @@
+{
+  "code": "FR",
+  "etat": "liste_attente",
+  "vague": 1,
+  "langues": [
+    "fr"
+  ],
+  "languesSource": {
+    "source": "Hamid, CLAUDE.md section 4 bis (ordre d'ouverture)",
+    "verifieLe": "2026-12-20"
+  },
+  "devise": "EUR",
+  "deviseSource": {
+    "source": "ISO 4217 liste officielle (paquet currency-codes, contrôlé par tests/unit/pays.test.ts)",
+    "verifieLe": "2026-12-20"
+  },
+  "premierJourSemaine": null,
+  "urgences": [
+    {
+      "numero": "17",
+      "usage": "police",
+      "urgence": true,
+      "source": "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954",
+      "verifieLe": "2026-12-20"
+    },
+    {
+      "numero": "112",
+      "usage": "secours_europe",
+      "urgence": true,
+      "source": "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954",
+      "verifieLe": "2026-12-20"
+    },
+    {
+      "numero": "3919",
+      "usage": "violences_femmes",
+      "urgence": false,
+      "source": "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954",
+      "verifieLe": "2026-12-20"
+    },
+    {
+      "numero": "119",
+      "usage": "enfance_danger",
+      "urgence": false,
+      "source": "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954",
+      "verifieLe": "2026-12-20"
+    },
+    {
+      "numero": "114",
+      "usage": "sourds",
+      "urgence": true,
+      "source": "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954",
+      "verifieLe": "2026-12-20"
+    }
+  ],
+  "vacances": {
+    "source": "data.education.gouv.fr",
+    "regions": [
+      "A",
+      "B",
+      "C"
+    ],
+    "verifieLe": "2026-12-20"
+  },
+  "joursFeries": null,
+  "envois": null,
+  "prix": {
+    "mensuelFamille": 700,
+    "mensuelParent": 350,
+    "annuelFamille": 6500,
+    "source": "Hamid, CLAUDE.md section 7 ; annuel 65 € décidé par Hamid le 2026-12-20",
+    "verifieLe": "2026-12-20"
+  },
+  "taxe": null,
+  "moyensPaiement": null,
+  "legal": null,
+  "fonctions": {
+    "SANTE": false,
+    "PAIEMENT_PARENTS": false,
+    "ASSISTANT_IA": false,
+    "AFFILIATION": false,
+    "DOCUMENTS": false,
+    "POSITION": false
+  }
+}

@@ -1,6 +1,6 @@
-// Schéma de données DuoNid.
-// Les modèles (parents, enfants, planning de garde, dépenses, messages...)
-// seront ajoutés avec les fonctionnalités.
+// Schéma de données DuoNid — étape 1 : comptes, groupes de coparents, enfants, proches, journal.
+// Règles : identifiants opaques, aucune donnée d'un groupe visible depuis un autre,
+// journal en ajout seul (un déclencheur SQL refuse UPDATE et DELETE).
 
 generator client {
   provider = "prisma-client"
@@ -9,4 +9,143 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+model User {
+  id              String    @id @default(cuid())
+  /// Toujours en minuscules.
+  email           String    @unique
+  emailVerifiedAt DateTime?
+  /// Prénom ou surnom affiché, choisi par la personne.
+  displayName     String?
+  /// Langue et formats (BCP 47), propre à chaque utilisateur.
+  locale          String    @default("fr")
+  /// Pays (ISO 3166-1 alpha-2) et fuseau (IANA) de résidence.
+  countryCode     String?
+  timeZone        String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  sessions    Session[]
+  memberships GroupMember[] @relation("MemberUser")
+  invited     GroupMember[] @relation("MemberInvitedBy")
+}
+
+model LoginCode {
+  id         String    @id @default(cuid())
+  email      String
+  /// Haché (SHA-256 + sel serveur). Le code en clair n'est jamais stocké.
+  codeHash   String
+  ipHash     String?
+  attempts   Int       @default(0)
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([email, createdAt])
+  @@index([ipHash, createdAt])
+}
+
+model Session {
+  id         String    @id @default(cuid())
+  /// Haché (SHA-256). Le jeton en clair ne vit que dans le cookie.
+  tokenHash  String    @unique
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Description courte de l'appareil (navigateur, système), sans identifiant.
+  device     String?
+  createdAt  DateTime  @default(now())
+  lastSeenAt DateTime  @default(now())
+  expiresAt  DateTime
+  revokedAt  DateTime?
+
+  @@index([userId])
+}
+
+/// Groupe de coparents : deux parents et leurs enfants communs.
+model CoparentGroup {
+  id            String   @id @default(cuid())
+  /// Pays, fuseau et devise du groupe : décision des deux parents.
+  countryCode   String
+  timeZone      String
+  currency      String
+  /// Région de stockage des données (« eu » au départ).
+  storageRegion String   @default("eu")
+  createdAt     DateTime @default(now())
+
+  members  GroupMember[]
+  children Child[]
+  journal  JournalEntry[]
+}
+
+enum MemberRole {
+  PARENT
+  PROCHE
+}
+
+model GroupMember {
+  id          String        @id @default(cuid())
+  groupId     String
+  group       CoparentGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  role        MemberRole
+  /// Vide tant que la personne invitée n'a pas confirmé son e-mail.
+  userId      String?
+  user        User?         @relation("MemberUser", fields: [userId], references: [id])
+  invitedById String?
+  invitedBy   User?         @relation("MemberInvitedBy", fields: [invitedById], references: [id])
+  /// Prénom saisi par celui qui invite, utilisé tant que la personne n'a pas confirmé son e-mail.
+  invitedName String?
+  /// Rôle libre d'un proche (grand-parent, nounou…).
+  relation    String?
+  /// Coordonnées de l'invité (jamais affichées en clair à l'autre parent si masquées).
+  contactEmail String?
+  /// Téléphone au format E.164.
+  contactPhone String?
+  /// Langue indiquée par celui qui invite, avant que l'invité choisisse.
+  inviteLocale String?
+  joinedAt    DateTime?
+  removedAt   DateTime?
+  createdAt   DateTime      @default(now())
+
+  @@index([groupId])
+  @@index([userId])
+  @@index([contactEmail])
+}
+
+model Child {
+  id          String        @id @default(cuid())
+  groupId     String
+  group       CoparentGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  /// Prénom ou surnom libre. Ni nom de famille ni date de naissance obligatoires.
+  displayName String
+  archivedAt  DateTime?
+  createdAt   DateTime      @default(now())
+
+  @@index([groupId])
+}
+
+/// Journal du groupe : chaque demande, réponse, annulation ou correction ajoute une ligne.
+/// Jamais modifié ni effacé (déclencheur SQL dans la migration).
+model JournalEntry {
+  id        BigInt        @id @default(autoincrement())
+  groupId   String
+  group     CoparentGroup @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  /// Membre auteur (null pour une action du système).
+  actorId   String?
+  type      String
+  payload   Json
+  createdAt DateTime      @default(now())
+
+  @@index([groupId, createdAt])
+}
+
+/// Personnes d'un pays non ouvert : e-mail seulement.
+model Waitlist {
+  id          String   @id @default(cuid())
+  email       String
+  countryCode String
+  locale      String
+  createdAt   DateTime @default(now())
+
+  @@unique([email, countryCode])
 }
