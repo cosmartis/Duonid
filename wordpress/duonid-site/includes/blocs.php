@@ -235,7 +235,7 @@ function duonid_bloc_prix() {
 			if ( $jours > 0 ) {
 				printf(
 					/* translators: %d: nombre de jours */
-					esc_html__( 'Essai de %d jours sans carte bancaire.', 'duonid-site' ),
+					esc_html__( 'Essai de %d jours sans engagement, sans carte bancaire.', 'duonid-site' ),
 					(int) $jours
 				);
 				echo ' ';
