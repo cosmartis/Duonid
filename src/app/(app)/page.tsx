@@ -3,6 +3,7 @@ import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { requireUser } from "@/server/session";
 import { getFamilyView } from "@/server/famille";
 import { getCeSoir, getMesCouleurs, listDemandes } from "@/server/planning";
+import { suiviDemandes } from "@/server/liens";
 import { diffDays, formatCivil } from "@/lib/dates";
 import { TEXTE_SUR_COULEUR } from "@/lib/planning/couleurs";
 import { couleurCss } from "@/components/planning/couleur";
@@ -21,11 +22,12 @@ export default async function CeSoirPage() {
       g,
       soir: await getCeSoir(user, g.id),
       demandes: g.myRole === "PARENT" ? await listDemandes(user, g.id) : null,
+      suivi: g.myRole === "PARENT" ? await suiviDemandes(user, g.id) : {},
     })),
   );
   return (
     <>
-      {groupes.map(({ g, soir, demandes }) => {
+      {groupes.map(({ g, soir, demandes, suivi }) => {
         const enfants = format.list(soir.enfants, { type: "conjunction" });
         const c = soir.ceSoir;
         const couleur = c.estMoi === true ? couleurCss(couleurs.moi) : c.estMoi === false ? couleurCss(couleurs.autre) : null;
@@ -77,7 +79,7 @@ export default async function CeSoirPage() {
               ) : null}
             </section>
             <div className="pad">
-              {demandes ? <Demandes data={demandes} autreNom={g.otherParent?.displayName ?? ""} historique={false} /> : null}
+              {demandes ? <Demandes data={demandes} suivi={suivi} autreNom={g.otherParent?.displayName ?? ""} historique={false} /> : null}
               {g.myRole === "PARENT" ? (
                 <div className="act">
                   {c.parentId ? (

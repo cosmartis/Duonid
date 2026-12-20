@@ -173,11 +173,22 @@
     "reponsePropre": "This is your request: only the other parent can answer it.",
     "dejaRepondu": "This request has already been answered.",
     "dejaRelance": "You’ve already sent a reminder for this request.",
-    "couleursIdentiques": "Pick two different colours."
+    "couleursIdentiques": "Pick two different colours.",
+    "emailDemandeur": "This is the address of the parent who made the request.",
+    "emailAutre": "Enter the address already confirmed.",
+    "lienInvalide": "This link is no longer valid.",
+    "emailVerrouille": "The other parent has confirmed their email: only they can change it.",
+    "tropDEnvois": "Too many messages today. Try again tomorrow or share the link yourself."
   },
   "email": {
     "codeSujet": "Your {app} code: {code}",
-    "codeCorps": "Hello,\n\nHere is your code to sign in to {app}: {code}\n\nIt’s valid for 10 minutes. If you didn’t ask for it, just ignore this message.\n\nThe {app} team"
+    "codeCorps": "Hello,\n\nHere is your code to sign in to {app}: {code}\n\nIt’s valid for 10 minutes. If you didn’t ask for it, just ignore this message.\n\nThe {app} team",
+    "demandeSujet": "{auteur} is asking for your agreement",
+    "demandeCorps": "Hello,\n\n{auteur} uses {app} to organise the children’s custody and is asking for your agreement:\n{quoi}\n\nAnswer in one tap: {url}\n\nDon’t want emails from {app} any more? {stop}",
+    "rappelSujet": "Reminder: {auteur} is waiting for your answer",
+    "rappelCorps": "Hello,\n\n{auteur} is still waiting for your answer:\n{quoi}\n\nAnswer in one tap: {url}\n\nDon’t want emails from {app} any more? {stop}",
+    "codeLienSujet": "Your {app} code: {code}",
+    "codeLienCorps": "Your code to confirm your email: {code}\n\nIt is valid for 10 minutes. If you didn’t ask for it, ignore this message."
   },
   "planning": {
     "titre": "Schedule",
@@ -280,7 +291,15 @@
       "periode": "{libelle, select, vide {Period} other {{libelle}}} from {de} to {a}",
       "periodeEntiere": "Whole period, {moi, select, oui {with you} other {with {nom}}}.",
       "periodeMoitie": "Split in two, starting {moi, select, oui {with you} other {with {nom}}}. Handover on {relais}.",
-      "aucune": "No exchanges yet."
+      "aucune": "No exchanges yet.",
+      "lienPartage": "Link shared",
+      "emailEnvoye": "Email sent",
+      "vu": "Seen",
+      "echecEnvoi": "The email couldn’t be sent. Share the link yourself.",
+      "rappelAuto": "Automatic reminder tomorrow at 6 pm",
+      "partagerLien": "Share the link",
+      "lienCopie": "Link copied. Paste it into a message.",
+      "sansEmail": "Without {nom}’s email, there’s no automatic reminder: share the link yourself."
     },
     "rythmeAVenir": "From {date}: {rythme}."
   },
@@ -299,5 +318,42 @@
       "menthe": "Mint",
       "perle": "Pearl"
     }
+  },
+  "lien": {
+    "titre": "{auteur} is asking for your agreement",
+    "quiEcrit": "{auteur} uses {app} to organise custody. You don’t need to install the app to answer.",
+    "echange": "The children would be {moi, select, oui {with you} other {with {auteur}}} on the night of {date}.",
+    "rythme": "New schedule from {date}: {rythme}. Starting {moi, select, oui {with you} other {with {auteur}}}.",
+    "periodeEntiere": "{libelle, select, vide {Period} other {{libelle}}} from {de} to {a}, all of it {moi, select, oui {with you} other {with {auteur}}}.",
+    "periodeMoitie": "{libelle, select, vide {Period} other {{libelle}}} from {de} to {a}, split in two: first {moi, select, oui {with you} other {with {auteur}}}, handover on {relais}.",
+    "oui": "Yes, agreed",
+    "non": "No",
+    "dejaRepondu": "This request has already been answered.",
+    "annulee": "This request was cancelled.",
+    "invalide": "This link is no longer valid. Ask the other parent to send it again.",
+    "propre": "This is your request: only the other parent can answer it.",
+    "verifierTitre": "Confirm your email",
+    "verifierTexte": "Just once. After that, {auteur} can never answer in your place, and you’ll answer in one tap.",
+    "email": "Your email",
+    "recevoirCode": "Get a code",
+    "codeEnvoye": "Code sent. Check your inbox.",
+    "code": "6-digit code",
+    "confirmer": "Confirm",
+    "espace": "See my whole space",
+    "langue": "Language",
+    "changerLangue": "Change",
+    "reponduOui": "Done: you said yes. {auteur} can see your answer.",
+    "reponduNon": "Done: you said no. {auteur} can see your answer."
+  },
+  "partage": {
+    "message": "{auteur} is asking for your agreement on {app}: {quoi} Answer in one tap: {url}",
+    "titre": "{app}"
+  },
+  "arret": {
+    "titre": "Stop emails",
+    "texte": "You won’t get any more emails from {app} at this address. You can still answer from a shared link.",
+    "bouton": "Stop all emails",
+    "fait": "Done. No more emails will be sent to this address.",
+    "invalide": "This link is not valid."
   }
 }

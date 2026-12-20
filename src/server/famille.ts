@@ -1,4 +1,5 @@
 import "server-only";
+import { annulerLiensDuMembre } from "./demandes-interne";
 import { z } from "zod";
 import { parsePhoneNumberFromString, type CountryCode } from "libphonenumber-js";
 import { db } from "./db";
@@ -313,7 +314,8 @@ export async function renameOtherParent(actor: SessionUser | null, memberId: str
 
 /**
  * Coordonnées de l'autre parent, tant qu'il n'a pas de compte.
- * (Étape 3 : confirmation du nouveau contact par code et annulation des anciens liens.)
+ * Une adresse confirmée par l'autre parent ne peut plus être changée par le demandeur.
+ * Tout changement d'adresse annule les anciens liens et les envois prévus.
  */
 export async function updateOtherParentContact(
   actor: SessionUser | null,
@@ -326,6 +328,8 @@ export async function updateOtherParentContact(
   const group = await db.coparentGroup.findUniqueOrThrow({ where: { id: target.groupId } });
   const phone = cleanPhone(input.phone, group.countryCode);
   if (email && email === actor!.email) throw new ValidationError("erreurs.contactPropre");
+  if (target.emailVerifie && email !== target.emailVerifie) throw new ValidationError("erreurs.emailVerrouille");
+  if (email !== target.contactEmail) await annulerLiensDuMembre(target.id);
   await db.$transaction(async (tx) => {
     await tx.groupMember.update({ where: { id: target.id }, data: { contactEmail: email, contactPhone: phone } });
     await appendJournal(tx, target.groupId, me.id, "parent.contact_modifie", { email: Boolean(email), telephone: Boolean(phone) });

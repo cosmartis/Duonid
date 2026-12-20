@@ -19,6 +19,8 @@ export type JournalType =
   | "planning.annulee"
   | "groupe.region_scolaire"
   | "planning.relance"
+  | "planning.lien_partage"
+  | "parent.email_verifie"
   | "vacances.ajoutees"
   | "vacances.importees";
 

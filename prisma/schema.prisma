@@ -110,6 +110,9 @@ model GroupMember {
   contactPhone String?
   /// Langue indiquée par celui qui invite, avant que l'invité choisisse.
   inviteLocale String?
+  /// E-mail confirmé par code depuis un lien, pour un parent sans compte.
+  emailVerifie   String?
+  emailVerifieLe DateTime?
   joinedAt    DateTime?
   removedAt   DateTime?
   createdAt   DateTime      @default(now())
@@ -209,6 +212,9 @@ model PlanningDemande {
   // Échange d'un jour : la nuit passe à `parentId`.
   nuit          String?
 
+  liens         ReponseLien[]
+  envois        Envoi[]
+
   @@index([groupId, statut])
 }
 
@@ -231,4 +237,84 @@ model Vacances {
   @@unique([countryCode, region, libelle, anneeScolaire, source, groupId])
   @@index([countryCode, region])
   @@index([groupId])
+}
+
+/// Lien de réponse sans compte : jeton aléatoire stocké haché, limité à une demande, avec expiration.
+model ReponseLien {
+  id        String          @id @default(cuid())
+  demandeId String
+  demande   PlanningDemande @relation(fields: [demandeId], references: [id], onDelete: Cascade)
+  /// Membre destinataire (l'autre parent).
+  memberId  String
+  /// « partage » (envoyé par le parent lui-même) ou « email » (envoyé par DuoNid à une adresse vérifiée).
+  canal     String
+  /// Adresse d'envoi, pour le canal e-mail.
+  email     String?
+  tokenHash String          @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  partageLe DateTime?
+  /// Première ouverture par un vrai affichage (script exécuté), jamais par un robot de prévisualisation.
+  vuLe      DateTime?
+  createdAt DateTime        @default(now())
+
+  @@index([demandeId])
+  @@index([memberId])
+}
+
+/// Appareil reconnu 90 jours après la vérification de l'e-mail depuis un lien.
+model AppareilReconnu {
+  id        String   @id @default(cuid())
+  memberId  String
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([memberId])
+}
+
+/// Code de vérification de l'e-mail d'un parent sans compte.
+model CodeLien {
+  id         String    @id @default(cuid())
+  memberId   String
+  email      String
+  codeHash   String
+  ipHash     String?
+  attempts   Int       @default(0)
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([memberId, createdAt])
+  @@index([email, createdAt])
+  @@index([ipHash, createdAt])
+}
+
+/// File d'envoi des e-mails (demande, rappel, relance). Traitée par le worker, rejouable sans double envoi.
+model Envoi {
+  id             String           @id @default(cuid())
+  groupId        String
+  demandeId      String?
+  demande        PlanningDemande? @relation(fields: [demandeId], references: [id], onDelete: Cascade)
+  memberId       String
+  /// « demande », « rappel » ou « relance »
+  type           String
+  email          String
+  prevuPour      DateTime
+  enCoursDepuis  DateTime?
+  envoyeLe       DateTime?
+  echecs         Int              @default(0)
+  echecDefinitif DateTime?
+  annuleLe       DateTime?
+  createdAt      DateTime         @default(now())
+
+  @@index([prevuPour])
+  @@index([demandeId])
+  @@index([groupId, createdAt])
+}
+
+/// Adresses qui ont demandé l'arrêt des e-mails (stockées hachées). Respecté immédiatement.
+model ArretEmail {
+  emailHash String   @id
+  createdAt DateTime @default(now())
 }

@@ -541,3 +541,25 @@ details > summary::-webkit-details-marker {
   background: var(--c);
   color: var(--on-color);
 }
+
+/* ---------- Réponses sans compte ---------- */
+.row.suivi {
+  flex-wrap: wrap;
+}
+.partage {
+  inline-size: 100%;
+  display: grid;
+  gap: 8px;
+}
+.lien {
+  gap: 18px;
+  max-inline-size: 520px;
+  margin-inline: auto;
+  text-align: start;
+}
+.lien h1 {
+  font-family: var(--font-title);
+  font-weight: 500;
+  font-size: 30px;
+  text-wrap: balance;
+}
