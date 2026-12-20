@@ -10,6 +10,7 @@ import { PrismaClient } from "../generated/prisma/client";
 import { rafraichirVacancesFrance } from "./vacances";
 import { traiterEnvois } from "./envois";
 import { creerOccurrencesMensuelles } from "./mensuelles";
+import { effacerPositions } from "./positions";
 import { appliquerEcheances, envoyerPreavis } from "../lib/abonnement";
 import { paiementDepuisEnv } from "../lib/paiement";
 import { emailPreavis } from "../lib/email/modeles";
@@ -64,6 +65,9 @@ async function main() {
   await boss.work(QUEUES.envois, async () => {
     const n = await traiterEnvois(db, sender, cfg);
     if (n) console.log("envois", JSON.stringify({ partis: n }));
+    // Positions : effacées dans la minute qui suit l'arrêt, l'heure écoulée ou la fermeture de la page.
+    const positions = await effacerPositions(db);
+    if (positions) console.log("positions", JSON.stringify({ effacees: positions }));
   });
   // Dépenses mensuelles : chaque nuit et au démarrage.
   await boss.createQueue(QUEUES.mensuelles);

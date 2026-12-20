@@ -13,6 +13,7 @@ import * as enfants from "@/server/enfants";
 import * as argent from "@/server/argent";
 import * as releve from "@/server/releve";
 import * as abonnement from "@/server/abonnement";
+import * as position from "@/server/position";
 import { addDays, civilDateInZone } from "@/lib/dates";
 import type { SessionUser } from "@/server/auth";
 import { makeFamily, signIn, uniqueEmail } from "../support/helpers";
@@ -85,6 +86,9 @@ type Call = (actor: SessionUser | null) => Promise<unknown>;
 
 /** Fonctions sur une ressource de famille : [nom, appel, les proches sont-ils refusés ?] */
 const GUARDED: Record<string, { call: Call; procheDenied: boolean }> = {
+  partagerPosition: { call: (a) => position.partagerPosition(a, ctx.groupId, { lat: 1, lng: 1, precision: 1 }), procheDenied: true },
+  arreterPosition: { call: (a) => position.arreterPosition(a, ctx.groupId), procheDenied: true },
+  getPositions: { call: (a) => position.getPositions(a, ctx.groupId), procheDenied: true },
   getAbonnement: { call: (a) => abonnement.getAbonnement(a, ctx.groupId), procheDenied: true },
   souscrire: { call: (a) => abonnement.souscrire(a, ctx.groupId, "FAMILLE_MENSUEL"), procheDenied: true },
   payerFactice: { call: (a) => abonnement.payerFactice(a, ctx.abonnementId), procheDenied: true },
@@ -197,6 +201,7 @@ const PUBLIC = new Set([
   "lienTicket",
   // Fournisseur de paiement configuré (aucune donnée).
   "getPaiement",
+  "positionValide",
 ]);
 
 describe("accès interdit", () => {
@@ -240,7 +245,7 @@ describe("accès interdit", () => {
   });
 
   it("chaque fonction serveur exportée a son test d'accès", () => {
-    const exported = [...Object.entries(famille), ...Object.entries(auth), ...Object.entries(planning), ...Object.entries(liens), ...Object.entries(enfants), ...Object.entries(argent), ...Object.entries(releve), ...Object.entries(abonnement)]
+    const exported = [...Object.entries(famille), ...Object.entries(auth), ...Object.entries(planning), ...Object.entries(liens), ...Object.entries(enfants), ...Object.entries(argent), ...Object.entries(releve), ...Object.entries(abonnement), ...Object.entries(position)]
       .filter(([, v]) => typeof v === "function")
       .map(([k]) => k);
     const missing = exported.filter((k) => !(k in GUARDED) && !SELF_ONLY.has(k) && !PUBLIC.has(k));

@@ -569,5 +569,20 @@
     "facticeEssai": "Nothing is charged before the trial ends on {date}.",
     "facticePayer": "Confirm test payment",
     "retour": "Back"
+  },
+  "position": {
+    "partager": "Share my location for 1 hour",
+    "aide": "{nom} can see where you are for up to one hour, while this page stays open. You can stop at any time. Nothing is kept afterwards.",
+    "tuPartages": "You're sharing your location",
+    "depuis": "Since {heure}. Sharing stops on its own after one hour or when you close this page.",
+    "arreter": "Stop sharing",
+    "autre": "{nom} is sharing their location",
+    "autreMaj": "Updated at {heure}. Sharing ends by {fin} at the latest.",
+    "voirCarte": "View on the map",
+    "erreur": {
+      "refuse": "Your location isn't available. Check the permission in your browser.",
+      "indisponible": "This browser doesn't provide location.",
+      "envoi": "Sharing couldn't be sent. Try again."
+    }
   }
 }

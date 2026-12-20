@@ -569,5 +569,20 @@
     "facticeEssai": "Rien n’est prélevé avant la fin de l’essai, le {date}.",
     "facticePayer": "Confirmer le paiement de test",
     "retour": "Retour"
+  },
+  "position": {
+    "partager": "Partager ma position 1 h",
+    "aide": "{nom} voit où tu es pendant une heure au plus, tant que cette page reste ouverte. Tu peux arrêter à tout moment. Rien n’est gardé ensuite.",
+    "tuPartages": "Tu partages ta position",
+    "depuis": "Depuis {heure}. Le partage s’arrête tout seul au bout d’une heure ou quand tu fermes cette page.",
+    "arreter": "Arrêter le partage",
+    "autre": "{nom} partage sa position",
+    "autreMaj": "Mise à jour à {heure}. Le partage s’arrête au plus tard à {fin}.",
+    "voirCarte": "Voir sur la carte",
+    "erreur": {
+      "refuse": "Ta position n’est pas disponible. Vérifie l’autorisation dans ton navigateur.",
+      "indisponible": "Ce navigateur ne donne pas la position.",
+      "envoi": "Le partage n’a pas pu être envoyé. Réessaie."
+    }
   }
 }

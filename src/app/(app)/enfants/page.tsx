@@ -9,6 +9,8 @@ import { bienArrivesAction, cocherDevoirAction, demanderNouvellesAction, retirer
 import { OneClick } from "../famille/EditSheet";
 import { FormActivite, FormCarnet, FormDevoir, FormInfos } from "@/components/enfants/EnfantsForms";
 import { MarquerLu } from "@/components/enfants/Lu";
+import { PartagePosition } from "@/components/enfants/Position";
+import { getPositions } from "@/server/position";
 
 export default async function EnfantsPage({ searchParams }: PageProps<"/enfants">) {
   const sp = await searchParams;
@@ -19,6 +21,9 @@ export default async function EnfantsPage({ searchParams }: PageProps<"/enfants"
   const g = view.groups.find((x) => x.id === sp.g) ?? view.groups[0];
   const e = await getEnfants(user, g.id);
   const estParent = e.role === "PARENT";
+  const pos = estParent ? await getPositions(user, g.id) : null;
+  const tp = await getTranslations("position");
+  const heure = (iso: string) => new Intl.DateTimeFormat(locale, { timeZone: user.timeZone ?? undefined, hour: "numeric", minute: "2-digit" }).format(new Date(iso));
   const autreNom = g.otherParent?.displayName ?? "";
   const date = (d: string) => formatCivil(d, locale, { weekday: "long", day: "numeric", month: "long" });
   const sac = [...new Set(e.activites.filter((a) => a.affaires && toEpochDay(a.date) <= toEpochDay(addDays(e.aujourdhui, 7))).map((a) => a.affaires!))];
@@ -62,6 +67,25 @@ export default async function EnfantsPage({ searchParams }: PageProps<"/enfants"
             </>
           ) : e.ceSoirParent ? (
             <OneClick action={demanderNouvellesAction} fields={{ groupId: g.id }} label={t("demanderNouvelles")} variant="alt" />
+          ) : null}
+          {pos?.active ? (
+            <>
+              {pos.autre ? (
+                <div className="stack" role="status">
+                  <b>{tp("autre", { nom: autreNom })}</b>
+                  <p className="soft">{tp("autreMaj", { heure: heure(pos.autre.majLe), fin: heure(pos.autre.finLe) })}</p>
+                  <a
+                    className="lk"
+                    href={`https://www.openstreetmap.org/?${new URLSearchParams({ mlat: String(pos.autre.lat), mlon: String(pos.autre.lng) })}#map=16/${pos.autre.lat}/${pos.autre.lng}`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {tp("voirCarte")}
+                  </a>
+                </div>
+              ) : null}
+              <PartagePosition groupId={g.id} autreNom={autreNom} finInitiale={pos.mienne?.finLe ?? null} />
+            </>
           ) : null}
         </section>
       ) : null}

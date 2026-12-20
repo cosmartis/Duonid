@@ -42,6 +42,8 @@ export type JournalType =
   | "abonnement.reprise_famille"
   | "abonnement.arret_demande"
   | "abonnement.repris"
+  | "position.partagee"
+  | "position.arretee"
   | "vacances.ajoutees"
   | "vacances.importees";
 

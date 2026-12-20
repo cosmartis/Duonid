@@ -82,6 +82,7 @@ model CoparentGroup {
 
   members   GroupMember[]
   abonnements Abonnement[]
+  positions PositionPartagee[]
   children  Child[]
   journal   JournalEntry[]
   demandes  PlanningDemande[]
@@ -526,4 +527,22 @@ model EvenementPaiement {
   id       String   @id
   type     String
   recuLe   DateTime @default(now())
+}
+
+/// Position partagée par un parent (interrupteur POSITION) : 1 heure au plus, tant que la page est ouverte.
+/// Seul le dernier point est gardé ; la ligne est effacée à l'arrêt ou à l'expiration.
+model PositionPartagee {
+  id        String        @id @default(cuid())
+  groupId   String
+  group     CoparentGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  memberId  String
+  lat       Float
+  lng       Float
+  precision Int
+  debut     DateTime      @default(now())
+  finLe     DateTime
+  majLe     DateTime      @default(now())
+
+  @@unique([groupId, memberId])
+  @@index([finLe])
 }
