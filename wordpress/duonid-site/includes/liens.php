@@ -34,14 +34,39 @@ function duonid_url_app( $chemin = '' ) {
 	return add_query_arg( 'lang', duonid_langue_courante(), $base . $chemin );
 }
 
+/**
+ * Page de la langue courante repérée par sa clé (ex. « contact »), sinon l'accueil de la langue.
+ */
+function duonid_url_page_cle( $cle ) {
+	$racine = duonid_racine_langue( duonid_langue_courante() );
+	if ( $racine ) {
+		$ids = get_posts(
+			array(
+				'post_type'      => 'page',
+				'post_parent'    => $racine,
+				'post_status'    => 'publish',
+				'meta_key'       => '_duonid_cle', // phpcs:ignore WordPress.DB.SlowDBQuery
+				'meta_value'     => $cle, // phpcs:ignore WordPress.DB.SlowDBQuery
+				'fields'         => 'ids',
+				'posts_per_page' => 1,
+			)
+		);
+		if ( $ids ) {
+			return get_permalink( $ids[0] );
+		}
+	}
+	return duonid_url_langue();
+}
+
+// Tant que l'application n'est pas en ligne, les boutons restent affichés et mènent à la page Contact.
 function duonid_url_essai() {
 	$url = duonid_url_app( duonid_reglage( 'chemin_essai' ) );
-	return $url ? $url : '#';
+	return $url ? $url : duonid_url_page_cle( 'contact' );
 }
 
 function duonid_url_connexion() {
 	$url = duonid_url_app( duonid_reglage( 'chemin_connexion' ) );
-	return $url ? $url : '#';
+	return $url ? $url : duonid_url_page_cle( 'contact' );
 }
 
 /**
@@ -61,11 +86,6 @@ function duonid_texte_essai() {
 function duonid_remplacer_liens( $html ) {
 	if ( ! is_string( $html ) || ! str_contains( $html, '#duonid-' ) ) {
 		return $html;
-	}
-	// Application pas encore en ligne : on masque les boutons plutôt que d'envoyer nulle part.
-	if ( ! duonid_app_configuree() ) {
-		$html = preg_replace( '#<div class="wp-block-button[^"]*">\s*<a [^>]*href="\#duonid-(?:essai|connexion)"[^>]*>.*?</a>\s*</div>#s', '', $html );
-		return str_replace( array( 'href="#duonid-essai"', 'href="#duonid-connexion"' ), 'href="#"', $html );
 	}
 	// Ancien texte par défaut des boutons d'essai → accroche actuelle (un texte personnalisé est gardé).
 	$html = preg_replace_callback(

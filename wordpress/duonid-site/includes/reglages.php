@@ -135,7 +135,7 @@ add_action( 'admin_notices', function () {
 	echo '<div class="notice notice-warning"><p>' . wp_kses_post(
 		sprintf(
 			/* translators: %s: lien vers les réglages */
-			__( 'DuoNid : les boutons d’essai et « Se connecter » sont masqués tant que l’adresse de l’application (ex. https://app.duonid.com, différente de ce site) n’est pas indiquée. <a href="%s">Ouvrir les réglages</a>', 'duonid-site' ),
+			__( 'DuoNid : les boutons d’essai et « Se connecter » mènent à la page Contact tant que l’adresse de l’application (ex. https://app.duonid.com, différente de ce site) n’est pas indiquée. <a href="%s">Ouvrir les réglages</a>', 'duonid-site' ),
 			esc_url( admin_url( 'options-general.php?page=duonid' ) )
 		)
 	) . '</p></div>';
