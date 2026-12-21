@@ -10,9 +10,25 @@
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * L'application est-elle configurée sur une adresse distincte du site ?
+ * Si l'adresse pointe vers le site WordPress lui-même, les liens ne mèneraient nulle part
+ * (ou en boucle) : on les considère comme non configurés.
+ */
+function duonid_app_configuree() {
+	$base = (string) duonid_reglage( 'app_url' );
+	if ( ! $base ) {
+		return false;
+	}
+	$sans_www = function ( $u ) {
+		return preg_replace( '/^www\./', '', strtolower( (string) wp_parse_url( $u, PHP_URL_HOST ) ) );
+	};
+	return $sans_www( $base ) !== '' && $sans_www( $base ) !== $sans_www( home_url() );
+}
+
 function duonid_url_app( $chemin = '' ) {
 	$base = duonid_reglage( 'app_url' );
-	if ( ! $base ) {
+	if ( ! duonid_app_configuree() ) {
 		return '';
 	}
 	return add_query_arg( 'lang', duonid_langue_courante(), $base . $chemin );
@@ -34,6 +50,11 @@ function duonid_url_connexion() {
 function duonid_remplacer_liens( $html ) {
 	if ( ! is_string( $html ) || ! str_contains( $html, '#duonid-' ) ) {
 		return $html;
+	}
+	// Application pas encore en ligne : on masque les boutons plutôt que d'envoyer nulle part.
+	if ( ! duonid_app_configuree() ) {
+		$html = preg_replace( '#<div class="wp-block-button[^"]*">\s*<a [^>]*href="\#duonid-(?:essai|connexion)"[^>]*>.*?</a>\s*</div>#s', '', $html );
+		return str_replace( array( 'href="#duonid-essai"', 'href="#duonid-connexion"' ), 'href="#"', $html );
 	}
 	$essai     = esc_url( duonid_url_essai() );
 	$connexion = esc_url( duonid_url_connexion() );

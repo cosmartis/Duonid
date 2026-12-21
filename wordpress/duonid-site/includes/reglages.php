@@ -129,13 +129,13 @@ add_filter( 'plugin_action_links_' . plugin_basename( DUONID_SITE_FILE ), functi
  * Rappel dans l'administration tant que l'adresse de l'application manque.
  */
 add_action( 'admin_notices', function () {
-	if ( ! current_user_can( 'manage_options' ) || duonid_reglage( 'app_url' ) ) {
+	if ( ! current_user_can( 'manage_options' ) || duonid_app_configuree() ) {
 		return;
 	}
 	echo '<div class="notice notice-warning"><p>' . wp_kses_post(
 		sprintf(
 			/* translators: %s: lien vers les réglages */
-			__( 'DuoNid : indique l’adresse de l’application pour que les boutons « Commencer l’essai » fonctionnent. <a href="%s">Ouvrir les réglages</a>', 'duonid-site' ),
+			__( 'DuoNid : les boutons « Commencer l’essai » et « Se connecter » sont masqués tant que l’adresse de l’application (ex. https://app.duonid.com, différente de ce site) n’est pas indiquée. <a href="%s">Ouvrir les réglages</a>', 'duonid-site' ),
 			esc_url( admin_url( 'options-general.php?page=duonid' ) )
 		)
 	) . '</p></div>';
