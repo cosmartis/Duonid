@@ -51,7 +51,8 @@
 		'duonid/menu': { title: 'Menu DuoNid', icon: 'menu', vide: 'Menu DuoNid (rempli selon la langue de la page)', attributes: { zone: { type: 'string', default: 'principal' } } },
 		'duonid/prix': { title: 'Prix DuoNid', icon: 'tag', vide: 'Prix DuoNid' },
 		'duonid/demo': { title: 'Démonstration DuoNid', icon: 'smartphone', vide: 'Démonstration', attributes: { ecran: { type: 'string', default: 'lien' } } },
-		'duonid/contact': { title: 'Formulaire de contact DuoNid', icon: 'email', vide: 'Formulaire de contact' }
+		'duonid/contact': { title: 'Formulaire de contact DuoNid', icon: 'email', vide: 'Formulaire de contact' },
+		'duonid/newsletter': { title: 'Newsletter DuoNid', icon: 'email-alt', vide: 'Newsletter (s’affiche quand Brevo est réglé dans Réglages › DuoNid)' }
 	};
 	Object.keys(blocs).forEach(function (nom) {
 		var b = blocs[nom];

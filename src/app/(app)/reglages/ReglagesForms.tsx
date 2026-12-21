@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { ActionForm, Submit } from "@/components/ActionForm";
-import { setLocaleAction, setResidenceAction } from "@/server/actions/famille";
+import { setLocaleAction, setNewsletterAction, setResidenceAction } from "@/server/actions/famille";
 import { setCouleursAction } from "@/server/actions/planning";
 import { PALETTE } from "@/lib/planning/couleurs";
 
@@ -96,6 +96,23 @@ export function CouleursForm({ moi, autre }: { moi: number; autre: number }) {
           {te("couleursIdentiques")}
         </p>
       ) : null}
+      <Submit variant="alt">{tr("enregistrer")}</Submit>
+    </ActionForm>
+  );
+}
+
+/** Newsletter : case décochée par défaut, consentement explicite, désinscription en un geste. */
+export function NewsletterForm({ inscrit, appName }: { inscrit: boolean; appName: string }) {
+  const t = useTranslations("newsletter");
+  const tr = useTranslations("reglages");
+  return (
+    <ActionForm action={setNewsletterAction} successKey="reglages.enregistre">
+      <h3>{t("titre")}</h3>
+      <label className="ck">
+        <input type="checkbox" name="newsletter" value="oui" defaultChecked={inscrit} />
+        {t("consentement", { app: appName })}
+      </label>
+      <p className="soft">{t("info")}</p>
       <Submit variant="alt">{tr("enregistrer")}</Submit>
     </ActionForm>
   );

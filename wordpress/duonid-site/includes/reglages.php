@@ -41,6 +41,7 @@ function duonid_reglages_defaut() {
 		'google_ads'       => '',
 		'meta_pixel'       => '',
 		'domaines'         => '',
+		'brevo_liste'      => 0,
 	);
 }
 
@@ -229,6 +230,24 @@ function duonid_page_reglages() {
 					<td><input type="text" id="meta_pixel" name="meta_pixel" value="<?php echo esc_attr( $r['meta_pixel'] ); ?>"></td></tr>
 			</table>
 
+			<h2><?php esc_html_e( 'Newsletter (Brevo)', 'duonid-site' ); ?></h2>
+			<p><?php esc_html_e( 'Les inscrits du site vont directement dans la liste Brevo. Le formulaire du pied de page s’affiche dès que les deux champs sont remplis.', 'duonid-site' ); ?></p>
+			<table class="form-table" role="presentation">
+				<tr><th><label for="brevo_cle"><?php esc_html_e( 'Clé API Brevo', 'duonid-site' ); ?></label></th>
+					<td><?php if ( defined( 'DUONID_BREVO_API_KEY' ) && DUONID_BREVO_API_KEY ) : ?>
+						<p><?php esc_html_e( 'Réglée dans wp-config.php.', 'duonid-site' ); ?></p>
+					<?php else : ?>
+						<input type="password" class="regular-text" id="brevo_cle" name="brevo_cle" value="" autocomplete="new-password" placeholder="<?php echo esc_attr( get_option( 'duonid_brevo_cle' ) ? __( 'Enregistrée (laisse vide pour la garder)', 'duonid-site' ) : 'xkeysib-…' ); ?>">
+						<?php if ( get_option( 'duonid_brevo_cle' ) ) : ?>
+							<label><input type="checkbox" name="brevo_cle_effacer" value="1"> <?php esc_html_e( 'Effacer la clé', 'duonid-site' ); ?></label>
+						<?php endif; ?>
+						<p class="description"><?php esc_html_e( 'Dans Brevo : ton nom en haut à droite › SMTP et API › Clés API › Générer une nouvelle clé. Elle n’est jamais réaffichée ici.', 'duonid-site' ); ?></p>
+					<?php endif; ?></td></tr>
+				<tr><th><label for="brevo_liste"><?php esc_html_e( 'Numéro de la liste', 'duonid-site' ); ?></label></th>
+					<td><input type="number" min="0" id="brevo_liste" name="brevo_liste" value="<?php echo esc_attr( $r['brevo_liste'] ? $r['brevo_liste'] : '' ); ?>">
+					<p class="description"><?php esc_html_e( 'Dans Brevo : Contacts › Listes, colonne « ID » de la liste newsletter.', 'duonid-site' ); ?></p></td></tr>
+			</table>
+
 			<h2><?php esc_html_e( 'Autres domaines', 'duonid-site' ); ?></h2>
 			<p><?php esc_html_e( 'Un domaine par ligne, suivi de la langue : il redirige vers cette langue du site principal. Exemple : exemple.fr = fr', 'duonid-site' ); ?></p>
 			<textarea name="domaines" rows="3" cols="50"><?php echo esc_textarea( $r['domaines'] ); ?></textarea>
@@ -271,6 +290,14 @@ add_action( 'admin_post_duonid_reglages', function () {
 	$r['google_ads']       = preg_replace( '/[^A-Z0-9-]/', '', strtoupper( $in['google_ads'] ?? '' ) );
 	$r['meta_pixel']       = preg_replace( '/[^0-9]/', '', $in['meta_pixel'] ?? '' );
 	$r['domaines']         = sanitize_textarea_field( $in['domaines'] ?? '' );
+	$r['brevo_liste']      = max( 0, (int) ( $in['brevo_liste'] ?? 0 ) );
+
+	// Clé Brevo : option à part, jamais chargée à chaque page ni réaffichée.
+	if ( ! empty( $in['brevo_cle_effacer'] ) ) {
+		delete_option( 'duonid_brevo_cle' );
+	} elseif ( ! empty( $in['brevo_cle'] ) ) {
+		update_option( 'duonid_brevo_cle', preg_replace( '/[^A-Za-z0-9_-]/', '', $in['brevo_cle'] ), false );
+	}
 
 	$langues = array();
 	foreach ( (array) ( $in['langues'] ?? array() ) as $l ) {

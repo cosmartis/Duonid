@@ -28,6 +28,8 @@ model User {
   timeZone        String?
   /// Consentement à l'assistant IA (avant le premier usage).
   iaConsentLe     DateTime?
+  /// Consentement explicite à la newsletter (preuve), null si non inscrit.
+  newsletterLe    DateTime?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 

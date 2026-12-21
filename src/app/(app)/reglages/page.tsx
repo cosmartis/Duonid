@@ -4,7 +4,8 @@ import { listSessions } from "@/server/auth";
 import { countryOptions, localeOptions } from "@/server/options";
 import { logoutAction, revokeOthersAction, revokeSessionAction } from "@/server/actions/auth";
 import { OneClick } from "../famille/EditSheet";
-import { CouleursForm, LocaleForm, ResidenceForm } from "./ReglagesForms";
+import { CouleursForm, LocaleForm, NewsletterForm, ResidenceForm } from "./ReglagesForms";
+import { getMaNewsletter } from "@/server/newsletter";
 import { getMesCouleurs } from "@/server/planning";
 import Link from "next/link";
 import { fonctionActive } from "@/lib/pays";
@@ -21,6 +22,7 @@ export default async function ReglagesPage() {
   const sessions = await listSessions(user);
   const couleurs = await getMesCouleurs(user);
   const appareils = await nombreAppareilsPush(user);
+  const newsletter = await getMaNewsletter(user);
   return (
     <div className="pad fam">
       <h2>{t("titre")}</h2>
@@ -32,6 +34,9 @@ export default async function ReglagesPage() {
       </section>
       <section>
         <CouleursForm moi={couleurs.moi} autre={couleurs.autre} />
+      </section>
+      <section>
+        <NewsletterForm inscrit={newsletter !== null} appName={env.appName} />
       </section>
       <section>
         <Installation clePush={clePubliquePush()} appName={env.appName} appareils={appareils} />

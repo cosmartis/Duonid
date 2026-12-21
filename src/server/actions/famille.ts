@@ -6,6 +6,7 @@ import { cookies } from "next/headers";
 import { getLocale } from "next-intl/server";
 import { getCurrentUser } from "../session";
 import * as famille from "../famille";
+import { setMaNewsletter } from "../newsletter";
 import { LOCALE_COOKIE } from "@/i18n/locales";
 import { runAction, str, type ActionState } from "./result";
 
@@ -114,6 +115,13 @@ export async function setLocaleAction(_: ActionState, form: FormData): Promise<A
 export async function setResidenceAction(_: ActionState, form: FormData): Promise<ActionState> {
   return runAction(async () => {
     await famille.setMyResidence(await getCurrentUser(), str(form, "country"), str(form, "timeZone"));
+    return done();
+  });
+}
+
+export async function setNewsletterAction(_: ActionState, form: FormData): Promise<ActionState> {
+  return runAction(async () => {
+    await setMaNewsletter(await getCurrentUser(), str(form, "newsletter") === "oui");
     return done();
   });
 }

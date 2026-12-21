@@ -22,6 +22,10 @@
 <!-- wp:duonid/menu {"zone":"langues"} /--></div>
 <!-- /wp:group -->
 
+<!-- wp:group {"align":"wide","className":"duonid-pied__nl","layout":{"type":"constrained","justifyContent":"left"}} -->
+<div class="wp-block-group alignwide duonid-pied__nl"><!-- wp:duonid/newsletter /--></div>
+<!-- /wp:group -->
+
 <!-- wp:group {"align":"wide","className":"duonid-pied__bas","layout":{"type":"flex","flexWrap":"wrap","justifyContent":"space-between"}} -->
 <div class="wp-block-group alignwide duonid-pied__bas"><!-- wp:duonid/menu {"zone":"legal"} /-->
 
