@@ -405,6 +405,7 @@ function duonid_pages_par_defaut( $l ) {
 					'Formulaire de contact : prénom, e-mail et message. Ils sont envoyés par e-mail pour te répondre et ne sont pas conservés sur le site. Base : notre intérêt légitime à répondre à ta demande. Durée de conservation des e-mails : [à préciser].',
 					'Liste d’attente : e-mail et prénom (facultatif), pour te prévenir du lancement de l’application. Base : ton consentement. Effacés après l’envoi de ce message, ou sur simple demande.',
 					'Newsletter : e-mail et prénom (facultatif), pour t’envoyer les nouvelles de DuoNid. Base : ton consentement (case à cocher). Gardés jusqu’à ta désinscription, possible depuis chaque e-mail. Outil d’envoi : Brevo (Sendinblue SAS, France).',
+					'Démo par e-mail : e-mail et prénom (facultatif), pour t’envoyer la démo puis quelques e-mails de présentation (4 au plus, sur 8 jours). Base : ton consentement (case à cocher). Gardés jusqu’à ta désinscription, possible depuis chaque e-mail. Outil d’envoi : Brevo. Ton navigateur retient seulement que la fenêtre a déjà été affichée.',
 					'Mesure d’audience et publicité : seulement si tu acceptes, voir la page Cookies.',
 					'Journaux techniques de l’hébergeur (adresse IP, date) : sécurité du site, [durée à préciser].',
 				)
