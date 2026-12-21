@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       DuoNid – Site public
  * Description:       Langues (/fr/, hreflang), prix par pays, consentement avant toute mesure, données structurées, formulaire de contact et installation des pages DuoNid. Indépendante du thème.
- * Version:           1.0.2
+ * Version:           1.0.3
  * Requires at least: 6.6
  * Requires PHP:      8.1
  * Author:            DuoNid
@@ -13,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DUONID_SITE_VERSION', '1.0.2' );
+define( 'DUONID_SITE_VERSION', '1.0.3' );
 define( 'DUONID_SITE_FILE', __FILE__ );
 define( 'DUONID_SITE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'DUONID_SITE_URL', plugin_dir_url( __FILE__ ) );
