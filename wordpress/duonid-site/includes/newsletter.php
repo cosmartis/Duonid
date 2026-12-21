@@ -30,7 +30,7 @@ function duonid_newsletter_prete() {
 }
 
 /**
- * Ajoute un contact à la liste Brevo. Un contact déjà connu est ajouté à la liste, pas refusé.
+ * Ajoute un contact à la liste newsletter.
  *
  * @return bool Vrai si Brevo a accepté.
  */
@@ -38,9 +38,21 @@ function duonid_newsletter_inscrire( $email, $prenom = '' ) {
 	if ( ! duonid_newsletter_prete() ) {
 		return false;
 	}
+	return duonid_brevo_ajouter( $email, $prenom, (int) duonid_reglage( 'brevo_liste' ) );
+}
+
+/**
+ * Ajoute un contact à une liste Brevo (créé, ou mis à jour s'il existe déjà).
+ *
+ * @return bool Vrai si Brevo a accepté.
+ */
+function duonid_brevo_ajouter( $email, $prenom, $liste ) {
+	if ( '' === duonid_brevo_cle() || $liste < 1 ) {
+		return false;
+	}
 	$corps = array(
 		'email'         => strtolower( $email ),
-		'listIds'       => array( (int) duonid_reglage( 'brevo_liste' ) ),
+		'listIds'       => array( (int) $liste ),
 		'updateEnabled' => true,
 	);
 	if ( $prenom ) {

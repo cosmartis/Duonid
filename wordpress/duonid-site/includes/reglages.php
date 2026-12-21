@@ -42,6 +42,7 @@ function duonid_reglages_defaut() {
 		'meta_pixel'       => '',
 		'domaines'         => '',
 		'brevo_liste'      => 0,
+		'brevo_liste_demo' => 0,
 	);
 }
 
@@ -246,6 +247,9 @@ function duonid_page_reglages() {
 				<tr><th><label for="brevo_liste"><?php esc_html_e( 'Numéro de la liste', 'duonid-site' ); ?></label></th>
 					<td><input type="number" min="0" id="brevo_liste" name="brevo_liste" value="<?php echo esc_attr( $r['brevo_liste'] ? $r['brevo_liste'] : '' ); ?>">
 					<p class="description"><?php esc_html_e( 'Dans Brevo : Contacts › Listes, colonne « ID » de la liste newsletter.', 'duonid-site' ); ?></p></td></tr>
+				<tr><th><label for="brevo_liste_demo"><?php esc_html_e( 'Numéro de la liste Démo', 'duonid-site' ); ?></label></th>
+					<td><input type="number" min="0" id="brevo_liste_demo" name="brevo_liste_demo" value="<?php echo esc_attr( $r['brevo_liste_demo'] ? $r['brevo_liste_demo'] : '' ); ?>">
+					<p class="description"><?php esc_html_e( 'Active le popup « Recevoir la démo » (une fois par visiteur). Laisse vide pour le couper.', 'duonid-site' ); ?></p></td></tr>
 			</table>
 
 			<h2><?php esc_html_e( 'Autres domaines', 'duonid-site' ); ?></h2>
@@ -291,6 +295,7 @@ add_action( 'admin_post_duonid_reglages', function () {
 	$r['meta_pixel']       = preg_replace( '/[^0-9]/', '', $in['meta_pixel'] ?? '' );
 	$r['domaines']         = sanitize_textarea_field( $in['domaines'] ?? '' );
 	$r['brevo_liste']      = max( 0, (int) ( $in['brevo_liste'] ?? 0 ) );
+	$r['brevo_liste_demo'] = max( 0, (int) ( $in['brevo_liste_demo'] ?? 0 ) );
 
 	// Clé Brevo : option à part, jamais chargée à chaque page ni réaffichée.
 	if ( ! empty( $in['brevo_cle_effacer'] ) ) {
