@@ -216,7 +216,8 @@
       "rienADevoir": "You don’t owe anything right now.",
       "compteAutre": "The other parent hasn’t enabled receiving payments yet."
     },
-    "accesReserve": "The app is in private testing for now. Leave your email on the website to hear when it opens."
+    "accesReserve": "The app is in private testing for now. Leave your email on the website to hear when it opens.",
+    "newsletterIndisponible": "The newsletter change didn’t go through. Please try again in a moment."
   },
   "email": {
     "codeSujet": "Your {app} code: {code}",
@@ -867,5 +868,10 @@
     "horsLignePage": "This page isn’t saved on this device yet. The schedule, children, money and help pages stay readable once opened with a connection.",
     "reessayer": "Try again",
     "erreur": "That didn’t work. Try again in a moment."
+  },
+  "newsletter": {
+    "titre": "Newsletter",
+    "consentement": "I want to receive the {app} newsletter by email: news and tips, a few times a month at most.",
+    "info": "Optional. Only your email and first name are shared with our email provider (Brevo, in France). You can unsubscribe here or from any email."
   }
 }

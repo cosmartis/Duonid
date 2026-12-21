@@ -81,6 +81,10 @@ add_action( 'wp_footer', function () {
 				<input id="duonid-attente-email" type="email" name="email" maxlength="190" autocomplete="email" required></p>
 			<p class="duonid-attente__champ"><label for="duonid-attente-prenom"><?php esc_html_e( 'Prénom (facultatif)', 'duonid-site' ); ?></label>
 				<input id="duonid-attente-prenom" type="text" name="prenom" maxlength="80" autocomplete="given-name"></p>
+			<?php if ( duonid_newsletter_prete() ) : ?>
+			<p class="duonid-attente__case duonid-attente__champ"><label><input type="checkbox" name="newsletter" value="1">
+				<span><?php esc_html_e( 'Je veux aussi recevoir la newsletter (facultatif, désinscription à tout moment).', 'duonid-site' ); ?></span></label></p>
+			<?php endif; ?>
 			<div class="wp-block-button duonid-attente__champ"><button type="submit" class="wp-block-button__link wp-element-button"><?php esc_html_e( 'Me prévenir', 'duonid-site' ); ?></button></div>
 			<p class="duonid-attente__info duonid-attente__champ"><?php esc_html_e( 'Ton e-mail sert uniquement à te prévenir du lancement. Un seul message, puis il est effacé. Tu peux demander son effacement à tout moment.', 'duonid-site' ); ?></p>
 			<p class="duonid-attente__ok" role="status" hidden><?php esc_html_e( 'C’est noté. On te prévient dès l’ouverture.', 'duonid-site' ); ?></p>
@@ -138,6 +142,9 @@ function duonid_attente_traiter() {
 		)
 	);
 	if ( $existe ) {
+		if ( ! empty( $in['newsletter'] ) ) {
+			duonid_newsletter_inscrire( $email, $prenom );
+		}
 		$fin( true );
 	}
 
@@ -154,6 +161,9 @@ function duonid_attente_traiter() {
 	update_post_meta( $id, '_prenom', $prenom );
 	update_post_meta( $id, '_langue', $langue );
 	update_post_meta( $id, '_origine', $origine );
+	if ( ! empty( $in['newsletter'] ) ) {
+		duonid_newsletter_inscrire( $email, $prenom );
+	}
 
 	$dest = duonid_reglage( 'email_contact' ) ? duonid_reglage( 'email_contact' ) : get_option( 'admin_email' );
 	wp_mail(

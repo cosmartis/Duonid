@@ -85,3 +85,19 @@
 .duonid-attente__ok{font-weight:600;padding:12px 14px;border-radius:14px;background:#dcebe2;color:#173a27}
 .duonid-attente__erreur{font-weight:600;padding:12px 14px;border-radius:14px;background:#f7dcd6;color:#5c1a0e}
 .duonid-attente :focus-visible{outline:3px solid #3a6fd8;outline-offset:2px}
+.duonid-attente .duonid-attente__case label,.duonid-nl .duonid-nl__case label{display:flex;gap:10px;align-items:flex-start;font-weight:400;cursor:pointer}
+.duonid-attente__case input,.duonid-nl__case input{width:22px;height:22px;flex:none;margin:1px 0 0}
+.duonid-nl{max-width:560px}
+.duonid-nl *{box-sizing:border-box}
+.duonid-nl [hidden]{display:none!important}
+.duonid-nl__form{display:grid;gap:12px}
+.duonid-nl p{margin:0}
+.duonid-nl__titre{font-family:var(--wp--preset--font-family--titre,Georgia,serif);font-size:22px;font-weight:500}
+.duonid-nl__ligne{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.duonid-nl label{display:block;font-weight:600;margin-block-end:4px}
+.duonid-nl input[type=email],.duonid-nl input[type=text]{width:100%;min-height:48px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--wp--preset--color--filet,#e3dfe3);background:var(--wp--preset--color--fond,#fff);color:inherit;font:inherit}
+.duonid-nl .wp-block-button__link{min-height:48px;cursor:pointer;border:0}
+.duonid-nl__info{font-size:13px;color:var(--wp--preset--color--texte-secondaire,#68616a)}
+.duonid-nl__ok{font-weight:600;padding:12px 14px;border-radius:14px;background:#dcebe2;color:#173a27}
+.duonid-nl__erreur{font-weight:600;padding:12px 14px;border-radius:14px;background:#f7dcd6;color:#5c1a0e}
+.duonid-nl :focus-visible{outline:3px solid #3a6fd8;outline-offset:2px}

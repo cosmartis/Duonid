@@ -216,7 +216,8 @@
       "rienADevoir": "Tu ne dois rien pour l’instant.",
       "compteAutre": "L’autre parent n’a pas encore activé la réception des paiements."
     },
-    "accesReserve": "L’appli est en test privé pour le moment. Laisse ton e-mail sur le site pour savoir quand elle ouvre."
+    "accesReserve": "L’appli est en test privé pour le moment. Laisse ton e-mail sur le site pour savoir quand elle ouvre.",
+    "newsletterIndisponible": "L’inscription à la newsletter n’a pas marché. Réessaie dans un moment."
   },
   "email": {
     "codeSujet": "Ton code {app} : {code}",
@@ -867,5 +868,10 @@
     "horsLignePage": "Cette page n’est pas encore enregistrée sur cet appareil. Le planning, les enfants, l’argent et l’aide restent lisibles une fois ouverts avec du réseau.",
     "reessayer": "Réessayer",
     "erreur": "Ça n’a pas marché. Réessaie dans un instant."
+  },
+  "newsletter": {
+    "titre": "Newsletter",
+    "consentement": "Je veux recevoir la newsletter de {app} par e-mail : nouveautés et conseils, quelques fois par mois au plus.",
+    "info": "Facultatif. Seuls ton e-mail et ton prénom sont transmis à notre prestataire d’envoi (Brevo, en France). Tu peux te désinscrire ici ou depuis chaque e-mail."
   }
 }

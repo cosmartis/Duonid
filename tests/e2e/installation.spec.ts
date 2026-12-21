@@ -63,3 +63,23 @@ test("réglages : installation et notifications expliquées", async ({ page, con
   ).toBeVisible();
   await expectNoHorizontalOverflow(page);
 });
+
+test("newsletter : case décochée par défaut, inscription puis désinscription depuis les réglages", async ({ page }) => {
+  await login(page, email("newsletter"));
+  await createFamily(page, { me: "Ingrid", kids: ["Julian"], other: "Jordan", country: "FR" });
+  await page.goto("/reglages");
+  await expect(page.getByRole("heading", { name: "Newsletter" })).toBeVisible();
+  const caseNl = page.getByRole("checkbox", { name: /Je veux recevoir la newsletter/ });
+  await expect(caseNl).not.toBeChecked();
+  const form = page.locator("form", { has: caseNl });
+  await caseNl.check();
+  await form.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(form.getByRole("status")).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("checkbox", { name: /Je veux recevoir la newsletter/ })).toBeChecked();
+  await page.getByRole("checkbox", { name: /Je veux recevoir la newsletter/ }).uncheck();
+  await page.locator("form", { has: page.getByRole("checkbox", { name: /Je veux recevoir la newsletter/ }) }).getByRole("button", { name: "Enregistrer" }).click();
+  await page.reload();
+  await expect(page.getByRole("checkbox", { name: /Je veux recevoir la newsletter/ })).not.toBeChecked();
+  await expectNoHorizontalOverflow(page);
+});
