@@ -134,10 +134,6 @@ function duonid_bloc_menu( $attr ) {
 			esc_html( get_the_title( $p ) )
 		);
 	}
-	if ( 'principal' === $zone && $items ) {
-		// Sur téléphone, « Se connecter » passe dans le menu (le thème le montre seulement là).
-		array_unshift( $items, '<li class="duonid-menu__connexion"><a href="#duonid-connexion">' . esc_html__( 'Se connecter', 'duonid-site' ) . '</a></li>' );
-	}
 	if ( 'legal' === $zone ) {
 		$r = duonid_reglage();
 		if ( $r['ga4'] || $r['google_ads'] || $r['meta_pixel'] ) {

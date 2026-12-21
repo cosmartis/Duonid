@@ -13,7 +13,12 @@ $duonid_nom  = esc_attr( get_bloginfo( 'name' ) );
 <a class="duonid-logo" href="<?php echo esc_url( duonid_theme_accueil() ); ?>" rel="home"><img src="<?php echo $duonid_logo; ?>" width="480" height="150" alt="<?php echo $duonid_nom; ?>" fetchpriority="high"></a>
 <!-- /wp:html -->
 
-<!-- wp:duonid/menu {"zone":"principal"} /-->
+<!-- wp:html -->
+<button type="button" class="duonid-burger" aria-expanded="false" aria-controls="duonid-panneau"><span class="duonid-burger__barres" aria-hidden="true"></span><span class="screen-reader-text"><?php esc_html_e( 'Menu', 'duonid' ); ?></span></button>
+<!-- /wp:html -->
+
+<!-- wp:group {"anchor":"duonid-panneau","className":"duonid-entete__panneau","layout":{"type":"flex","flexWrap":"nowrap","justifyContent":"space-between"}} -->
+<div id="duonid-panneau" class="wp-block-group duonid-entete__panneau"><!-- wp:duonid/menu {"zone":"principal"} /-->
 
 <!-- wp:buttons {"className":"duonid-entete__actions"} -->
 <div class="wp-block-buttons duonid-entete__actions"><!-- wp:button {"className":"is-style-outline duonid-connexion"} -->
@@ -24,5 +29,6 @@ $duonid_nom  = esc_attr( get_bloginfo( 'name' ) );
 <div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="#duonid-essai"><?php echo esc_html( function_exists( 'duonid_texte_essai' ) ? duonid_texte_essai() : __( 'Essayer gratuitement 7 jours', 'duonid' ) ); ?></a></div>
 <!-- /wp:button --></div>
 <!-- /wp:buttons --></div>
+<!-- /wp:group --></div>
 <!-- /wp:group --></div>
 <!-- /wp:group -->
