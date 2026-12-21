@@ -45,7 +45,9 @@ img { height: auto; max-width: 100%; }
 	.duonid-entete .duonid-menu--principal ul { flex-wrap: nowrap; white-space: nowrap; gap: 0 18px; }
 }
 @media (max-width: 480px) {
-	.duonid-logo img { height: 36px; }
+	.duonid-logo img { height: 34px; }
+	.duonid-entete .wp-block-button__link { padding: 8px 12px; font-size: 14px; }
+	.duonid-entete__ligne { gap: 4px 10px; }
 	.wp-block-buttons > .wp-block-button.duonid-connexion { display: none; }
 }
 /* Accueil et page d'arrivée : l'en-tête se pose sur le dégradé, sans coupure */

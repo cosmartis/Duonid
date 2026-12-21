@@ -21,7 +21,7 @@ $duonid_nom  = esc_attr( get_bloginfo( 'name' ) );
 <!-- /wp:button -->
 
 <!-- wp:button -->
-<div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="#duonid-essai"><?php esc_html_e( 'Commencer l’essai', 'duonid' ); ?></a></div>
+<div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="#duonid-essai"><?php echo esc_html( function_exists( 'duonid_texte_essai' ) ? duonid_texte_essai() : __( 'Essayer gratuitement 7 jours', 'duonid' ) ); ?></a></div>
 <!-- /wp:button --></div>
 <!-- /wp:buttons --></div>
 <!-- /wp:group --></div>

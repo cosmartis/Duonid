@@ -135,7 +135,7 @@ add_action( 'admin_notices', function () {
 	echo '<div class="notice notice-warning"><p>' . wp_kses_post(
 		sprintf(
 			/* translators: %s: lien vers les réglages */
-			__( 'DuoNid : les boutons « Commencer l’essai » et « Se connecter » sont masqués tant que l’adresse de l’application (ex. https://app.duonid.com, différente de ce site) n’est pas indiquée. <a href="%s">Ouvrir les réglages</a>', 'duonid-site' ),
+			__( 'DuoNid : les boutons d’essai et « Se connecter » sont masqués tant que l’adresse de l’application (ex. https://app.duonid.com, différente de ce site) n’est pas indiquée. <a href="%s">Ouvrir les réglages</a>', 'duonid-site' ),
 			esc_url( admin_url( 'options-general.php?page=duonid' ) )
 		)
 	) . '</p></div>';
@@ -168,7 +168,7 @@ function duonid_page_reglages() {
 			<table class="form-table" role="presentation">
 				<tr><th><label for="app_url"><?php esc_html_e( 'Adresse de l’application', 'duonid-site' ); ?></label></th>
 					<td><input type="url" class="regular-text" id="app_url" name="app_url" value="<?php echo esc_attr( $r['app_url'] ); ?>" placeholder="https://app.exemple.com">
-					<p class="description"><?php esc_html_e( 'Les boutons « Commencer l’essai » et « Se connecter » y mènent.', 'duonid-site' ); ?></p></td></tr>
+					<p class="description"><?php esc_html_e( 'Les boutons d’essai et « Se connecter » y mènent.', 'duonid-site' ); ?></p></td></tr>
 				<tr><th><label for="chemin_essai"><?php esc_html_e( 'Page d’inscription', 'duonid-site' ); ?></label></th>
 					<td><input type="text" id="chemin_essai" name="chemin_essai" value="<?php echo esc_attr( $r['chemin_essai'] ); ?>"></td></tr>
 				<tr><th><label for="chemin_connexion"><?php esc_html_e( 'Page de connexion', 'duonid-site' ); ?></label></th>

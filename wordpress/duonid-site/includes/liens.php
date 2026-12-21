@@ -45,6 +45,17 @@ function duonid_url_connexion() {
 }
 
 /**
+ * Texte du bouton d'essai : « Essayer gratuitement 7 jours » (selon la durée réglée).
+ */
+function duonid_texte_essai() {
+	$jours = (int) duonid_reglage( 'essai_jours' );
+	return $jours > 0
+		/* translators: %d: nombre de jours d'essai */
+		? sprintf( _n( 'Essayer gratuitement %d jour', 'Essayer gratuitement %d jours', $jours, 'duonid-site' ), $jours )
+		: __( 'Essayer gratuitement', 'duonid-site' );
+}
+
+/**
  * Remplace les ancres réservées dans le HTML rendu.
  */
 function duonid_remplacer_liens( $html ) {
@@ -56,6 +67,14 @@ function duonid_remplacer_liens( $html ) {
 		$html = preg_replace( '#<div class="wp-block-button[^"]*">\s*<a [^>]*href="\#duonid-(?:essai|connexion)"[^>]*>.*?</a>\s*</div>#s', '', $html );
 		return str_replace( array( 'href="#duonid-essai"', 'href="#duonid-connexion"' ), 'href="#"', $html );
 	}
+	// Ancien texte par défaut des boutons d'essai → accroche actuelle (un texte personnalisé est gardé).
+	$html = preg_replace_callback(
+		'#(<a [^>]*href="\#duonid-essai"[^>]*>)\s*Commencer l(?:’|&rsquo;|\')essai\s*(</a>)#u',
+		function ( $m ) {
+			return $m[1] . esc_html( duonid_texte_essai() ) . $m[2];
+		},
+		$html
+	);
 	$essai     = esc_url( duonid_url_essai() );
 	$connexion = esc_url( duonid_url_connexion() );
 	return str_replace(

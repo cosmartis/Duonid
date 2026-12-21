@@ -209,7 +209,7 @@ function duonid_bloc_prix() {
 					<li><?php esc_html_e( 'Payé par un seul parent', 'duonid-site' ); ?></li>
 					<li><?php esc_html_e( 'L’autre parent accède à tout, même sans payer', 'duonid-site' ); ?></li>
 				</ul>
-				<div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="#duonid-essai"><?php esc_html_e( 'Commencer l’essai', 'duonid-site' ); ?></a></div>
+				<div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="#duonid-essai"><?php echo esc_html( duonid_texte_essai() ); ?></a></div>
 			</div>
 			<div class="duonid-prix__carte">
 				<p class="duonid-prix__nom"><?php esc_html_e( 'Mensuel', 'duonid-site' ); ?></p>
@@ -227,7 +227,7 @@ function duonid_bloc_prix() {
 					<li><?php esc_html_e( 'Sans engagement', 'duonid-site' ); ?></li>
 					<li><?php esc_html_e( 'Passage à l’annuel à tout moment', 'duonid-site' ); ?></li>
 				</ul>
-				<div class="wp-block-button is-style-outline"><a class="wp-block-button__link wp-element-button" href="#duonid-essai"><?php esc_html_e( 'Commencer l’essai', 'duonid-site' ); ?></a></div>
+				<div class="wp-block-button is-style-outline"><a class="wp-block-button__link wp-element-button" href="#duonid-essai"><?php echo esc_html( duonid_texte_essai() ); ?></a></div>
 			</div>
 		</div>
 		<p class="duonid-prix__note">
