@@ -39,20 +39,35 @@ img { height: auto; max-width: 100%; }
 .duonid-entete__actions { gap: 8px; }
 .duonid-entete .wp-block-button__link { padding: 9px 16px; min-height: 44px; font-size: 15px; }
 .duonid-entete .is-style-outline > .wp-block-button__link { padding: 7.5px 14.5px; }
+.duonid-entete__panneau { flex: 1 1 auto; align-items: center; gap: 8px 24px; }
+.duonid-burger { display: none; }
+
+/* Téléphone et tablette : logo + bouton menu ; le menu et les deux boutons s'ouvrent dans un panneau. */
 @media (max-width: 900px) {
-	.duonid-entete__ligne { flex-wrap: wrap !important; }
-	.duonid-entete .duonid-menu--principal { order: 3; flex-basis: 100%; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 0 20px; }
-	.duonid-entete .duonid-menu--principal ul { flex-wrap: nowrap; white-space: nowrap; gap: 0 18px; }
+	.duonid-entete__ligne { flex-wrap: nowrap !important; }
+	.duonid-burger { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; margin-left: auto; border: 0; border-radius: 14px; background: var(--wp--preset--color--fond); color: var(--wp--preset--color--texte); cursor: pointer; box-shadow: inset 0 0 0 1.5px var(--wp--preset--color--filet); }
+	.duonid-burger__barres, .duonid-burger__barres::before, .duonid-burger__barres::after { display: block; width: 22px; height: 2px; border-radius: 2px; background: currentColor; position: relative; transition: transform .2s, background .2s; }
+	.duonid-burger__barres::before, .duonid-burger__barres::after { content: ""; position: absolute; left: 0; }
+	.duonid-burger__barres::before { top: -7px; }
+	.duonid-burger__barres::after { top: 7px; }
+	.duonid-burger[aria-expanded="true"] .duonid-burger__barres { background: transparent; }
+	.duonid-burger[aria-expanded="true"] .duonid-burger__barres::before { transform: translateY(7px) rotate(45deg); }
+	.duonid-burger[aria-expanded="true"] .duonid-burger__barres::after { transform: translateY(-7px) rotate(-45deg); }
+
+	.duonid-entete__panneau { display: none !important; position: absolute; top: 100%; left: 0; right: 0; z-index: 10; flex-direction: column; align-items: stretch !important; gap: 16px !important; padding: 8px 20px 24px; background: var(--wp--preset--color--fond); border-bottom: 1px solid var(--wp--preset--color--filet); box-shadow: 0 16px 30px rgba(0, 0, 0, .12); max-height: calc(100vh - 80px); overflow-y: auto; }
+	.duonid-entete.est-ouvert .duonid-entete__panneau { display: flex !important; }
+	.duonid-entete__panneau .duonid-menu ul { flex-direction: column; gap: 0; }
+	.duonid-entete__panneau .duonid-menu li { border-bottom: 1px solid var(--wp--preset--color--filet); }
+	.duonid-entete__panneau .duonid-menu a { display: flex; min-height: 52px; font-size: 18px; }
+	.duonid-entete__panneau .duonid-entete__actions { flex-direction: column; align-items: stretch; gap: 10px; }
+	.duonid-entete__panneau .wp-block-button { width: 100%; }
+	.duonid-entete__panneau .wp-block-button__link { width: 100%; min-height: 50px; font-size: 16px; }
 }
 @media (max-width: 480px) {
-	.duonid-logo img { height: 34px; }
-	.duonid-entete .wp-block-button__link { padding: 8px 12px; font-size: 14px; }
-	.duonid-entete__ligne { gap: 4px 10px; }
-	.wp-block-buttons > .wp-block-button.duonid-connexion { display: none; }
+	.duonid-logo img { height: 36px; }
 }
 /* Accueil et page d'arrivée : l'en-tête se pose sur le dégradé, sans coupure */
 :root { --duonid-h-entete: 64px; }
-@media (max-width: 900px) { :root { --duonid-h-entete: 118px; } }
 .duonid-modele-arrivee { --duonid-h-entete: 64px; }
 .duonid-avec-degrade .wp-site-blocks { position: relative; }
 .duonid-avec-degrade header.wp-block-template-part { position: absolute; top: 0; left: 0; right: 0; z-index: 3; margin: 0; }
@@ -124,3 +139,5 @@ img { height: auto; max-width: 100%; }
 .duonid-pied__bas { border-top: 1px solid var(--wp--preset--color--filet); padding-top: 12px; margin-top: var(--wp--preset--spacing--40); color: var(--wp--preset--color--texte-secondaire); }
 .duonid-pied__bas a { color: inherit; }
 .duonid-menu--langues a[aria-current] { font-weight: 700; }
+
+.screen-reader-text { border: 0; clip-path: inset(50%); height: 1px; margin: -1px; overflow: hidden; padding: 0; position: absolute; width: 1px; word-wrap: normal !important; }

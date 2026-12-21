@@ -5,7 +5,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DUONID_THEME_VERSION', '1.0.1' );
+define( 'DUONID_THEME_VERSION', '1.1.0' );
 
 add_action( 'after_setup_theme', function () {
 	load_theme_textdomain( 'duonid', get_template_directory() . '/languages' );
@@ -79,3 +79,12 @@ add_action( 'wp_footer', function () {
 	<script>(function(){var h=document.querySelector('.duonid-avec-degrade header.wp-block-template-part');if(!h)return;function m(){document.documentElement.style.setProperty('--duonid-h-entete',h.offsetHeight+'px');}m();if(window.ResizeObserver)new ResizeObserver(m).observe(h);})();</script>
 	<?php
 }, 1 );
+
+/**
+ * Bouton menu (téléphone) : ouvre et ferme le panneau de l'en-tête.
+ */
+add_action( 'wp_footer', function () {
+	?>
+	<script>(function(){document.querySelectorAll('.duonid-burger').forEach(function(b){var h=b.closest('.duonid-entete'),p=document.getElementById(b.getAttribute('aria-controls'));if(!h||!p)return;function f(o){h.classList.toggle('est-ouvert',o);b.setAttribute('aria-expanded',o?'true':'false');}b.addEventListener('click',function(){f(b.getAttribute('aria-expanded')!=='true');});p.addEventListener('click',function(e){if(e.target.closest('a'))f(false);});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&b.getAttribute('aria-expanded')==='true'){f(false);b.focus();}});});})();</script>
+	<?php
+}, 2 );
