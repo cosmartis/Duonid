@@ -269,8 +269,13 @@ add_action( 'plugins_loaded', function () {
 	if ( ! $hote || is_admin() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
 		return;
 	}
+	$sans_www  = function ( $h ) {
+		return preg_replace( '/^www\./', '', strtolower( (string) $h ) );
+	};
 	$principal = wp_parse_url( home_url(), PHP_URL_HOST );
-	if ( $hote === $principal ) {
+	// Le domaine principal, avec ou sans « www », n'est jamais redirigé par l'extension
+	// (l'hébergeur s'en charge) : sinon les deux redirections se renvoient la balle.
+	if ( $sans_www( $hote ) === $sans_www( $principal ) ) {
 		return;
 	}
 	foreach ( preg_split( '/\R/', (string) duonid_reglage( 'domaines' ) ) as $ligne ) {
@@ -295,8 +300,11 @@ add_action( 'template_redirect', function () {
 	// Racine du site → langue par défaut. Temporaire (302) : le choix pourra évoluer.
 	if ( '' === duonid_segment_adresse() && empty( $_GET ) && ( is_home() || is_front_page() ) ) { // phpcs:ignore WordPress.Security.NonceVerification
 		$racine = duonid_racine_langue( duonid_langue_defaut() );
-		if ( $racine ) {
-			wp_safe_redirect( get_permalink( $racine ), 302, 'DuoNid' );
+		$cible  = $racine ? get_permalink( $racine ) : '';
+		// Jamais de redirection vers la même adresse : si l'accueil de la langue est aussi la
+		// « page d'accueil » de WordPress (Réglages › Lecture), elle s'affiche déjà sur « / ».
+		if ( $cible && untrailingslashit( (string) wp_parse_url( $cible, PHP_URL_PATH ) ) !== untrailingslashit( (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ) ) ) {
+			wp_safe_redirect( $cible, 302, 'DuoNid' );
 			exit;
 		}
 	}
