@@ -97,9 +97,11 @@ function duonid_remplacer_liens( $html ) {
 	);
 	$essai     = esc_url( duonid_url_essai() );
 	$connexion = esc_url( duonid_url_connexion() );
+	// Appli pas encore en ligne : les boutons ouvrent la liste d'attente (lien vers Contact si le script ne charge pas).
+	$attente = duonid_app_configuree() ? array( '', '' ) : array( ' data-duonid-attente="essai"', ' data-duonid-attente="connexion"' );
 	return str_replace(
 		array( 'href="#duonid-essai"', 'href="#duonid-connexion"' ),
-		array( 'href="' . $essai . '" data-duonid-essai', 'href="' . $connexion . '" data-duonid-app' ),
+		array( 'href="' . $essai . '" data-duonid-essai' . $attente[0], 'href="' . $connexion . '" data-duonid-app' . $attente[1] ),
 		$html
 	);
 }

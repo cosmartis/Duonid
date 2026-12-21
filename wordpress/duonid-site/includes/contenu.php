@@ -403,6 +403,7 @@ function duonid_pages_par_defaut( $l ) {
 			. duonid_b_liste(
 				array(
 					'Formulaire de contact : prénom, e-mail et message. Ils sont envoyés par e-mail pour te répondre et ne sont pas conservés sur le site. Base : notre intérêt légitime à répondre à ta demande. Durée de conservation des e-mails : [à préciser].',
+					'Liste d’attente : e-mail et prénom (facultatif), pour te prévenir du lancement de l’application. Base : ton consentement. Effacés après l’envoi de ce message, ou sur simple demande.',
 					'Mesure d’audience et publicité : seulement si tu acceptes, voir la page Cookies.',
 					'Journaux techniques de l’hébergeur (adresse IP, date) : sécurité du site, [durée à préciser].',
 				)
