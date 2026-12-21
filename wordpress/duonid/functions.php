@@ -5,7 +5,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DUONID_THEME_VERSION', '1.0.0' );
+define( 'DUONID_THEME_VERSION', '1.0.1' );
 
 add_action( 'after_setup_theme', function () {
 	load_theme_textdomain( 'duonid', get_template_directory() . '/languages' );
@@ -66,3 +66,16 @@ add_filter( 'body_class', function ( $classes ) {
 	}
 	return $classes;
 } );
+
+/**
+ * Hauteur réelle de l'en-tête posé sur le dégradé (elle varie selon la largeur et la langue) :
+ * le haut de la première section s'y ajuste, sans chevauchement.
+ */
+add_action( 'wp_footer', function () {
+	if ( ! in_array( get_page_template_slug(), array( 'page-accueil', 'page-arrivee' ), true ) ) {
+		return;
+	}
+	?>
+	<script>(function(){var h=document.querySelector('.duonid-avec-degrade header.wp-block-template-part');if(!h)return;function m(){document.documentElement.style.setProperty('--duonid-h-entete',h.offsetHeight+'px');}m();if(window.ResizeObserver)new ResizeObserver(m).observe(h);})();</script>
+	<?php
+}, 1 );

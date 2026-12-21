@@ -38,7 +38,7 @@ Plus tard :
 ## Choix techniques
 
 - Thème de blocs (theme.json v3), aucune bibliothèque JavaScript, polices Newsreader et Instrument Sans (licence OFL) servies depuis le thème.
-- Le bouton « Commencer l'essai » pointe dans l'éditeur vers `#duonid-essai` ; l'extension le remplace par l'adresse de l'application avec la langue. Le code d'affilié `?ref=` et les paramètres `utm_*` de la page sont transmis à l'application, sans cookie.
+- Le bouton d'essai (« Essayer gratuitement 7 jours », selon la durée réglée) pointe dans l'éditeur vers `#duonid-essai` ; l'extension le remplace par l'adresse de l'application avec la langue. Le code d'affilié `?ref=` et les paramètres `utm_*` de la page sont transmis à l'application, sans cookie.
 - Prix en entiers dans la plus petite unité de la devise ; chaque pays a ses prix (jamais de conversion automatique) ; le visiteur choisit son pays à la main, pas de redirection selon l'adresse IP.
 - Compatible Yoast / Rank Math : si l'un est actif, l'extension n'ajoute plus ses propres balises de référencement.
 - Testé sur WordPress 7.2, PHP 8.3 : aucun bloc invalide dans l'éditeur, Lighthouse mobile sur l'accueil : performance 98, accessibilité 100, bonnes pratiques 100, SEO 100.

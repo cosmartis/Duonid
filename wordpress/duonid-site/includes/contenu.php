@@ -111,6 +111,7 @@ function duonid_b_brouillon_juridique() {
 function duonid_pages_par_defaut( $l ) {
 	$base  = wp_make_link_relative( home_url( '/' . $l . '/' ) );
 	$jours = (int) duonid_reglage( 'essai_jours' );
+	$accroche = $jours > 0 ? sprintf( 'Essayer gratuitement %d jours', $jours ) : 'Essayer gratuitement';
 	$essai = $jours > 0 ? sprintf( '%d jours gratuits, sans engagement et sans carte bancaire.', $jours ) : 'Sans engagement.';
 
 	$etapes = duonid_b_colonnes(
@@ -125,7 +126,7 @@ function duonid_pages_par_defaut( $l ) {
 	$cta_final = duonid_b_groupe(
 		duonid_b_h( 'Prêt à essayer ?', 2 )
 		. duonid_b_p( $essai )
-		. duonid_b_boutons( array( array( 'Commencer l’essai', '#duonid-essai' ) ) ),
+		. duonid_b_boutons( array( array( $accroche, '#duonid-essai' ) ) ),
 		'duonid-cta',
 		true,
 		'section'
@@ -151,7 +152,7 @@ function duonid_pages_par_defaut( $l ) {
 						. duonid_b_p( 'Il ouvre le lien reçu et répond en un geste.', 'duonid-sous-titre' )
 						. duonid_b_boutons(
 							array(
-								array( 'Commencer l’essai', '#duonid-essai' ),
+								array( $accroche, '#duonid-essai' ),
 								array( 'Voir comment ça marche', $base . 'comment-ca-marche/', true ),
 							)
 						)
@@ -256,7 +257,7 @@ function duonid_pages_par_defaut( $l ) {
 					'Retrouver l’historique de tout ce qui a été demandé et accepté.',
 				)
 			)
-			. duonid_b_boutons( array( array( 'Commencer l’essai', '#duonid-essai' ) ) ),
+			. duonid_b_boutons( array( array( $accroche, '#duonid-essai' ) ) ),
 	);
 
 	/* Prix --------------------------------------------------------------- */
@@ -353,7 +354,7 @@ function duonid_pages_par_defaut( $l ) {
 					array(
 						duonid_b_h( 'L’appli qui simplifie la garde alternée', 1 )
 						. duonid_b_p( 'L’autre parent peut répondre depuis un simple lien, sans obligation d’installer l’application. Il ouvre le lien reçu et répond en un geste.', 'duonid-sous-titre' )
-						. duonid_b_boutons( array( array( 'Commencer l’essai', '#duonid-essai' ) ) )
+						. duonid_b_boutons( array( array( $accroche, '#duonid-essai' ) ) )
 						. duonid_b_p( $essai, 'duonid-petit' ),
 						duonid_b_video( true ),
 					),
