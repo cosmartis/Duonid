@@ -19,6 +19,7 @@ Fabriquer les .zip : `sh wordpress/construire-zips.sh` (ils arrivent dans `wordp
 
 Plus tard :
 - **Mesure** : colle l'identifiant Google Analytics (G-…), Google Ads (AW-…) ou Pixel Meta dans Réglages › DuoNid. Le bandeau de cookies apparaît alors tout seul. Rien n'est chargé avant l'accord du visiteur.
+- **Liste d’attente** : tant que l’adresse de l’application est vide, « Essayer gratuitement » et « Se connecter » ouvrent un formulaire e-mail sur le site. Les inscrits sont dans le menu « Liste d’attente » (export CSV), et chaque inscription t’envoie un e-mail. Dès que l’adresse est remplie, les boutons mènent à l’application.
 - **Vidéos** : dans l'accueil (« DuoNid en une minute ») et la page « Essai gratuit » (format vertical 9:16), clique sur l'emplacement vidéo et téléverse le fichier. Tant qu'il est vide, la section ne s'affiche pas.
 - **Le `.fr`** : dans Hostinger, fais pointer `duonid.fr` vers le même site, puis ajoute la ligne `duonid.fr = fr` dans « Autres domaines ». Il redirige vers `/fr/`.
 
